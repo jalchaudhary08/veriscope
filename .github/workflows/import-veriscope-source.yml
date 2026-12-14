@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - veriscope-phase1-complete.zip
+      - veriscope-phase1-source.zip
 
 permissions:
   contents: write
@@ -19,25 +19,27 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Extract the verified source archive
+      - name: Safely extract the verified source archive
         run: |
           python - <<'PY'
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
 
-          archive = Path("veriscope-phase1-complete.zip")
+          archive = Path("veriscope-phase1-source.zip")
           if not archive.is_file():
-              print("Source archive already imported; nothing to do.")
-              raise SystemExit(0)
+              raise SystemExit("Expected source archive was not found.")
 
           with ZipFile(archive) as source:
+              bad = source.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
               for entry in source.infolist():
                   path = PurePosixPath(entry.filename)
                   if path.is_absolute() or ".." in path.parts:
                       raise SystemExit(f"Unsafe archive path: {entry.filename}")
               source.extractall(".")
           PY
-          rm -f veriscope-phase1-complete.zip
+          rm -f veriscope-phase1-source.zip
 
       - name: Commit extracted project files
         run: |
@@ -45,7 +47,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No source changes to commit."
+            echo "No extracted source changes to commit."
             exit 0
           fi
           git commit -m "Import VeriScope Phase 1 source"
