@@ -57,6 +57,10 @@ export function Footer() {
               {[
                 { label: "Home Overview", href: "/" },
                 { label: "Audit Workspace", href: "/workspace" },
+                { label: "Dashboard", href: "/dashboard" },
+                { label: "Audit History", href: "/audit-history" },
+                { label: "Settings", href: "/settings" },
+                { label: "Sign In", href: "/login" },
                 { label: "Pricing & ROI", href: "/pricing" },
                 { label: "Security & Privacy", href: "/security" },
               ].map((link) => (

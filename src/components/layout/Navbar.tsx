@@ -169,12 +169,13 @@ export function Navbar() {
 
         {/* Desktop CTA & Mobile Menu Toggle */}
         <div className="flex items-center gap-2">
+          <Link href="/login" className="hidden rounded-lg px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink sm:inline-flex">Sign in</Link>
           <Button
             asChild
             size="sm"
             className="hidden sm:inline-flex font-mono text-[11px] uppercase tracking-wider"
           >
-            <Link href="/workspace">Open Workspace</Link>
+            <Link href="/dashboard">Open Dashboard</Link>
           </Button>
           <button
             type="button"
@@ -264,13 +265,14 @@ export function Navbar() {
               );
             })}
 
+            <Link href="/login" onClick={() => setMobileOpen(false)} className="mt-2 rounded-xl px-4 py-3 text-sm font-medium text-ink-muted hover:bg-cream-muted">Sign in</Link>
             <Button
               asChild
               size="lg"
               className="mt-3 w-full font-mono text-xs uppercase tracking-wider"
             >
-              <Link href="/workspace" onClick={() => setMobileOpen(false)}>
-                Open Audit Workspace
+              <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                Open Dashboard
               </Link>
             </Button>
           </nav>

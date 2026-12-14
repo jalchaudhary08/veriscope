@@ -1,0 +1,22 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowLeft, Mail } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+export default function ForgotPasswordPage() {
+  const [notice,setNotice] = useState(false);
+  return <main className="flex min-h-screen items-center justify-center bg-[#F4F2EC] px-4 py-12">
+    <div className="w-full max-w-md rounded-3xl border border-border-warm bg-cream-elevated p-7 shadow-sm sm:p-9">
+      <Link href="/login" className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to sign in</Link>
+      <div className="mt-8 flex h-11 w-11 items-center justify-center rounded-xl bg-charcoal text-[#F48B6C]"><Mail className="h-5 w-5" /></div>
+      <p className="mt-7 font-mono text-[10px] uppercase tracking-[.16em] text-accent">ACCOUNT RECOVERY</p><h1 className="mt-2 font-serif text-4xl">Reset your password</h1><p className="mt-2 text-sm leading-relaxed text-ink-muted">Enter the email address associated with your VeriScope account.</p>
+      <form className="mt-7 space-y-4" onSubmit={(e)=>{e.preventDefault();setNotice(true);}}>
+        <label className="block text-sm font-medium">Work email<Input type="email" required placeholder="you@company.com" className="mt-2" /></label>
+        <button className="h-11 w-full rounded-lg bg-charcoal text-sm font-semibold text-cream">Send reset link</button>
+      </form>
+      {notice && <p role="status" className="mt-4 rounded-lg border border-border-warm bg-cream-muted p-3 text-xs leading-relaxed text-ink-muted">Password recovery is a UI preview only. Email delivery will work after authentication and email services are integrated.</p>}
+    </div>
+  </main>;
+}
