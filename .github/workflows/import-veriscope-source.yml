@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - veriscope-phase1-ready.zip
+      - veriscope-phase1-complete.zip
 
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
 
-          archive = Path("veriscope-phase1-ready.zip")
+          archive = Path("veriscope-phase1-complete.zip")
           if not archive.is_file():
               print("Source archive already imported; nothing to do.")
               raise SystemExit(0)
@@ -37,7 +37,7 @@ jobs:
                       raise SystemExit(f"Unsafe archive path: {entry.filename}")
               source.extractall(".")
           PY
-          rm -f veriscope-phase1-ready.zip
+          rm -f veriscope-phase1-complete.zip
 
       - name: Commit extracted project files
         run: |
