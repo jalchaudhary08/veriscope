@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - veriscope-phase1-source.zip
 
 permissions:
   contents: write
@@ -27,7 +25,8 @@ jobs:
 
           archive = Path("veriscope-phase1-source.zip")
           if not archive.is_file():
-              raise SystemExit("Expected source archive was not found.")
+              print("Source archive not present; skipping import.")
+              raise SystemExit(0)
 
           with ZipFile(archive) as source:
               bad = source.testzip()
