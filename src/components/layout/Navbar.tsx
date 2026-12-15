@@ -19,10 +19,10 @@ const PRODUCTS = (Object.keys(AUDIT_MODES) as AuditModeId[]).map((id) => ({
   id, href: AUDIT_MODES[id].slug, icon: PRODUCT_ICONS[id],
 }));
 const MAIN_LINKS = [
-  { href: "/", label: "Overview", short: "01 Overview", icon: Home },
-  { href: "/#audit-products", label: "Audit tools", short: "02 Audit tools", icon: Grid2X2 },
-  { href: "/workspace", label: "Workspace", short: "03 Workspace", icon: LayoutDashboard },
-  { href: "/pricing", label: "Pricing & ROI", short: "04 Pricing", icon: CreditCard },
+  { href: "/", label: "Overview", short: "Overview", icon: Home },
+  { href: "/#audit-products", label: "Audit tools", short: "Audit tools", icon: Grid2X2 },
+  { href: "/workspace", label: "Workspace", short: "Workspace", icon: LayoutDashboard },
+  { href: "/pricing", label: "Pricing & ROI", short: "Pricing & ROI", icon: CreditCard },
 ];
 const COMPANY_LINKS = [
   { href: "/contact", label: "Contact", detail: "Product and general enquiries", icon: Mail },
@@ -58,55 +58,54 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-border-warm/90 bg-cream/95">
+      <header className="sticky top-0 z-50 border-b border-border-warm/90 bg-cream/95 shadow-[0_3px_16px_rgba(35,29,22,.035)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-3 rounded-xl" aria-label="VeriScope home">
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-[14px] bg-charcoal text-cream shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
-              <FileSearch className="h-[19px] w-[19px] text-[#F08A68]" />
+          <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl sm:gap-3" aria-label="VeriScope home">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-[13px] bg-charcoal text-cream shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-10 sm:w-10">
+              <FileSearch className="h-[18px] w-[18px] text-[#F08A68]" />
               <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-cream bg-[#69A58A]" />
             </span>
             <span className="flex flex-col">
-              <span className="font-serif text-[23px] font-semibold leading-none tracking-[-.04em] text-ink">VeriScope</span>
-              <span className="mt-1.5 font-mono text-[8px] uppercase tracking-[.22em] text-ink-subtle">AI document audit</span>
+              <span className="font-serif text-[21px] font-semibold leading-none tracking-[-.04em] text-ink sm:text-[23px]">VeriScope</span>
+              <span className="mt-1.5 font-mono text-[7px] uppercase tracking-[.2em] text-ink-subtle sm:text-[8px]">AI document audit</span>
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 rounded-full border border-border-warm bg-cream-elevated/90 p-1.5 shadow-sm lg:flex">
-            {MAIN_LINKS.map((item, index) => {
-              const active = isActive(item.href);
-              return (
-                <Link key={item.href} href={item.href} aria-current={active && item.href !== "/#audit-products" ? "page" : undefined}
-                  className={cn("whitespace-nowrap rounded-full px-4 py-2.5 text-[12px] font-semibold transition-all duration-200",
-                    active ? "bg-charcoal text-cream shadow-sm" : "text-ink-muted hover:bg-cream-muted hover:text-ink")}>
-                  <span className="mr-1.5 font-mono text-[9px] opacity-55">0{index + 1}</span>{item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
           <div className="flex shrink-0 items-center gap-2">
-            <Button asChild size="sm" className="hidden rounded-full px-4 text-[11px] font-bold tracking-wide sm:inline-flex">
+            <Button asChild size="sm" className="h-9 rounded-full px-3 text-[10px] font-bold tracking-wide shadow-[0_5px_14px_rgba(215,101,67,.16)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(215,101,67,.24)] active:scale-[.97] sm:h-10 sm:px-4 sm:text-[11px]">
               <Link href="/workspace">Open workspace <ArrowUpRight className="h-3.5 w-3.5" /></Link>
             </Button>
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
               onClick={() => setMenuOpen((value) => !value)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border-warm bg-cream-elevated text-ink shadow-sm transition-all duration-200 hover:border-accent/40 hover:bg-accent-soft active:scale-95">
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-warm bg-cream-elevated text-ink shadow-sm transition-all duration-200 hover:border-accent/40 hover:bg-accent-soft active:scale-95 sm:h-10 sm:w-10">
               {menuOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </button>
           </div>
         </div>
 
-        <nav aria-label="Quick section navigation" className="scrollbar-hidden flex gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:hidden">
-          {MAIN_LINKS.map((item, index) => {
-            const active = isActive(item.href);
-            return (
-              <Link key={item.href} href={item.href} aria-current={active && item.href !== "/#audit-products" ? "page" : undefined}
-                className={cn("flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 font-mono text-[10px] font-medium transition-all",
-                  active ? "border-charcoal bg-charcoal text-cream shadow-sm" : "border-border-warm bg-cream-elevated text-ink-muted hover:border-accent/40")}>
-                <span className="opacity-55">0{index + 1}</span>{item.label}
-              </Link>
-            );
-          })}
+        <nav aria-label="Main navigation" className="mx-auto max-w-[1440px] px-4 pb-3 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-4 gap-1 rounded-[14px] border border-[#ded7cc] bg-[#eee9df] p-1 sm:mx-auto sm:max-w-[760px] sm:rounded-[16px] sm:p-1.5">
+            {MAIN_LINKS.map((item, index) => {
+              const active = isActive(item.href);
+              const Icon = item.icon;
+              return (
+                <Link key={item.href} href={item.href}
+                  aria-current={active && item.href !== "/#audit-products" ? "page" : undefined}
+                  className={cn(
+                    "group flex min-h-[38px] min-w-0 items-center justify-center gap-1 rounded-[10px] px-1.5 py-2 text-center transition-all duration-200 active:scale-[.97] sm:min-h-[42px] sm:gap-2 sm:rounded-xl sm:px-3",
+                    active
+                      ? "bg-charcoal text-cream shadow-[0_2px_7px_rgba(24,22,19,.18)]"
+                      : "text-ink-muted hover:bg-white/75 hover:text-ink"
+                  )}>
+                  <Icon className={cn("hidden h-3.5 w-3.5 shrink-0 sm:block", active ? "text-[#F08A68]" : "opacity-65")} />
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[8px] leading-[1.15] opacity-55 sm:text-[9px]">0{index + 1}.</span>
+                    <span className="mt-0.5 block whitespace-normal text-[9px] font-semibold leading-[1.1] sm:text-[11px]">{item.short}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </header>
 
@@ -123,7 +122,7 @@ export function Navbar() {
                 <p className="mt-1.5 text-xs text-ink-muted">Everything in one place, neatly organised.</p>
               </div>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border-warm bg-cream text-ink transition-colors hover:bg-accent-soft">
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border-warm bg-cream text-ink transition-all hover:bg-accent-soft active:scale-95">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -135,7 +134,7 @@ export function Navbar() {
                 const active = isActive(item.href);
                 return (
                   <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}
-                    className={cn("group flex items-center gap-3 rounded-2xl border p-3.5 transition-all",
+                    className={cn("group flex items-center gap-3 rounded-2xl border p-3.5 transition-all duration-200 active:scale-[.99]",
                       active ? "border-charcoal bg-charcoal text-cream shadow-md" : "border-border-warm bg-white/70 text-ink hover:border-accent/40 hover:bg-white")}>
                     <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", active ? "bg-white/10 text-[#F08A68]" : "bg-accent-soft text-accent")}><Icon className="h-[18px] w-[18px]" /></span>
                     <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{item.label}</span><span className={cn("mt-0.5 block text-[11px]", active ? "text-cream/60" : "text-ink-muted")}>0{index + 1} · {item.href === "/" ? "Start here" : item.href === "/pricing" ? "Plans and workload" : item.href === "/workspace" ? "Review your sample audit" : "Explore all workflows"}</span></span>
@@ -152,7 +151,7 @@ export function Navbar() {
                 const active = pathname === item.href;
                 return (
                   <Link key={item.id} href={item.href} onClick={() => setMenuOpen(false)}
-                    className={cn("group flex items-center gap-3 rounded-2xl border p-3 transition-all",
+                    className={cn("group flex items-center gap-3 rounded-2xl border p-3 transition-all duration-200 active:scale-[.99]",
                       active ? "border-charcoal bg-charcoal text-cream" : "border-border-warm bg-white/70 text-ink hover:border-accent/40 hover:bg-white")}>
                     <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", active ? "bg-white/10 text-[#F08A68]" : "bg-cream text-accent")}><Icon className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1"><span className="block text-[13px] font-bold">{AUDIT_MODES[item.id].title}</span><span className={cn("mt-0.5 block text-[11px]", active ? "text-cream/60" : "text-ink-muted")}>{AUDIT_MODES[item.id].tagline}</span></span>
@@ -168,13 +167,13 @@ export function Navbar() {
               {COMPANY_LINKS.map((item) => {
                 const Icon = item.icon;
                 return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}
-                  className="rounded-2xl border border-border-warm bg-white/70 p-3 text-center transition-all hover:border-accent/40 hover:bg-white">
+                  className="rounded-2xl border border-border-warm bg-white/70 p-3 text-center transition-all hover:border-accent/40 hover:bg-white active:scale-[.98]">
                   <Icon className="mx-auto h-4 w-4 text-accent" /><span className="mt-2 block text-xs font-bold text-ink">{item.label}</span>
                 </Link>;
               })}
             </div>
 
-            <Button asChild size="lg" className="mt-7 h-12 w-full rounded-full text-xs font-bold uppercase tracking-wider">
+            <Button asChild size="lg" className="mt-7 h-12 w-full rounded-full text-xs font-bold uppercase tracking-wider transition-all active:scale-[.98]">
               <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open sample workspace <ArrowUpRight className="h-4 w-4" /></Link>
             </Button>
             <p className="mt-4 text-center text-[10px] leading-relaxed text-ink-subtle">Phase 1 is an interactive sample preview. Audit results are illustrative.</p>
