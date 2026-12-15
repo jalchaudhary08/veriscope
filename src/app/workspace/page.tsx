@@ -11,17 +11,21 @@ export default async function WorkspacePage() {
 
   if (error || !userId) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("id", userId)
-    .maybeSingle();
+  const [{ data: profile }, { data: history }] = await Promise.all([
+    supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+    supabase
+      .from("audit_runs")
+      .select("id,title,audit_type,status,summary,created_at")
+      .order("created_at", { ascending: false })
+      .limit(10),
+  ]);
 
   return (
     <WorkspaceClient
       email={typeof data.claims.email === "string" ? data.claims.email : ""}
       fullName={profile?.full_name ?? null}
       userId={userId}
+      initialHistory={history ?? []}
     />
   );
 }
