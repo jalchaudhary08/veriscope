@@ -21,6 +21,7 @@ export default async function WorkspacePage() {
     <WorkspaceClient
       email={typeof data.claims.email === "string" ? data.claims.email : ""}
       fullName={profile?.full_name ?? null}
+      userId={userId}
     />
   );
 }
