@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, FlaskConical, Layers, Sparkles, Sun, Zap, LogOut } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -17,9 +18,11 @@ import { cn } from "@/lib/utils";
 const AUDIT_MODE_ORDER: AuditModeId[] = ["electricity", "solar", "comparison", "custom"];
 const MODE_ICON = { electricity: Zap, solar: Sun, comparison: Layers, custom: Sparkles } as const;
 
-type Props = { email: string; fullName: string | null; userId: string };
+type HistoryItem = { id: string; title: string; audit_type: string; status: string; summary: Record<string, unknown> | null; created_at: string };
+type Props = { email: string; fullName: string | null; userId: string; initialHistory: HistoryItem[] };
 
-export default function WorkspaceClient({ email, fullName, userId }: Props) {
+export default function WorkspaceClient({ email, fullName, userId, initialHistory }: Props) {
+  const router = useRouter();
   const [selectedMode, setSelectedMode] = useState<AuditModeId>("electricity");
   const [lastRunTimestamp, setLastRunTimestamp] = useState<string | null>(null);
   const mode = AUDIT_MODES[selectedMode];
@@ -28,6 +31,7 @@ export default function WorkspaceClient({ email, fullName, userId }: Props) {
     setLastRunTimestamp(new Date().toLocaleTimeString("en-US", {
       hour: "2-digit", minute: "2-digit", second: "2-digit",
     }));
+    router.refresh();
     document.getElementById("audit-vault")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -75,6 +79,19 @@ export default function WorkspaceClient({ email, fullName, userId }: Props) {
           </div>
         </section>
         <AuditDashboardSection selectedMode={selectedMode} lastRunTimestamp={lastRunTimestamp} />
+        <section className="border-b border-border-warm bg-cream py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">ACCOUNT HISTORY</p><h2 className="mt-2 font-serif text-3xl text-ink">Your saved audit runs</h2></div>
+              <span className="font-mono text-xs text-ink-subtle">Latest 10 runs</span>
+            </div>
+            {initialHistory.length === 0 ? (
+              <div className="mt-5 rounded-xl border border-dashed border-border-warm bg-cream-elevated p-6 text-sm text-ink-muted">No saved audit runs yet. Run a clearly labelled sample audit above to create your first history entry.</div>
+            ) : (
+              <div className="mt-5 overflow-x-auto rounded-xl border border-border-warm bg-cream-elevated"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b border-border-warm font-mono text-[10px] uppercase tracking-wider text-ink-subtle"><th className="px-4 py-3">Run</th><th className="px-4 py-3">Audit type</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Date</th></tr></thead><tbody className="divide-y divide-border-warm">{initialHistory.map((run) => <tr key={run.id}><td className="px-4 py-3 font-medium text-ink">{run.title}<span className="mt-1 block font-mono text-[10px] text-ink-subtle">{run.summary?.sample === true ? "SAMPLE DATA — NOT A LIVE DOCUMENT AUDIT" : "Saved audit"}</span></td><td className="px-4 py-3 capitalize text-ink-muted">{run.audit_type}</td><td className="px-4 py-3 capitalize text-ink-muted">{run.status}</td><td className="px-4 py-3 font-mono text-xs text-ink-muted">{new Date(run.created_at).toLocaleString()}</td></tr>)}</tbody></table></div>
+            )}
+          </div>
+        </section>
         <DiscrepancyReportSection checkpoints={mode.checkpoints} packetLabel={`${mode.heroFilename} — ${mode.checkpoints.length} SAMPLE CHECKPOINTS`} />
       </main>
       <Footer />
