@@ -23,7 +23,7 @@ import { saveSampleAudit } from "@/lib/audits/save-sample-audit";
 interface UploadPreviewSectionProps {
   selectedMode: AuditModeId;
   onAuditCompleted: () => void;
-  userId: string;
+  userId?: string;
 }
 
 export function UploadPreviewSection({
@@ -82,7 +82,9 @@ export function UploadPreviewSection({
     const selectedDocuments = combinedDocs.filter((doc) => !excludedIds[doc.id]);
     window.setTimeout(async () => {
       try {
-        await saveSampleAudit(userId, selectedMode, selectedDocuments);
+        if (userId) {
+          await saveSampleAudit(userId, selectedMode, selectedDocuments);
+        }
         setScanComplete(true);
         onAuditCompleted();
       } catch (error) {
