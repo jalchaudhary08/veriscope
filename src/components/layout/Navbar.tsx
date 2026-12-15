@@ -88,7 +88,10 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/login" className="hidden rounded-lg px-2 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:text-ink sm:inline-flex">Sign in</Link>
+          <Link href="/login" className="inline-flex items-center justify-center rounded-full border border-border-strong bg-cream-elevated px-2.5 py-2 font-mono text-[9px] font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-cream-muted sm:px-3 sm:text-[10px]">Log in</Link>
+          <Button asChild size="sm" className="inline-flex font-mono text-[9px] uppercase tracking-wider sm:text-[10px]">
+            <Link href="/signup">Create account</Link>
+          </Button>
           <Button asChild size="sm" className="hidden sm:inline-flex font-mono text-[10px] uppercase tracking-wider">
             <Link href="/workspace">Open Workspace <ArrowRight className="h-3.5 w-3.5" /></Link>
           </Button>
