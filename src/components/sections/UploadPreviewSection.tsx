@@ -18,15 +18,18 @@ import {
   type SampleDocument,
 } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
+import { saveSampleAudit } from "@/lib/audits/save-sample-audit";
 
 interface UploadPreviewSectionProps {
   selectedMode: AuditModeId;
   onAuditCompleted: () => void;
+  userId: string;
 }
 
 export function UploadPreviewSection({
   selectedMode,
   onAuditCompleted,
+  userId,
 }: UploadPreviewSectionProps) {
   const mode = AUDIT_MODES[selectedMode];
   const [extraDocs, setExtraDocs] = useState<Record<AuditModeId, SampleDocument[]>>({
@@ -38,6 +41,7 @@ export function UploadPreviewSection({
   const [excludedIds, setExcludedIds] = useState<Record<string, boolean>>({});
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const combinedDocs = [...mode.sampleDocuments, ...extraDocs[selectedMode]];
   const activeCount = combinedDocs.filter((d) => !excludedIds[d.id]).length;
@@ -74,10 +78,18 @@ export function UploadPreviewSection({
     if (activeCount === 0 || isScanning) return;
     setIsScanning(true);
     setScanComplete(false);
-    setTimeout(() => {
-      setIsScanning(false);
-      setScanComplete(true);
-      onAuditCompleted();
+    setSaveError(null);
+    const selectedDocuments = combinedDocs.filter((doc) => !excludedIds[doc.id]);
+    window.setTimeout(async () => {
+      try {
+        await saveSampleAudit(userId, selectedMode, selectedDocuments);
+        setScanComplete(true);
+        onAuditCompleted();
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : "Could not save this sample run.");
+      } finally {
+        setIsScanning(false);
+      }
     }, 650);
   };
 
@@ -181,6 +193,8 @@ export function UploadPreviewSection({
           );
         })}
       </div>
+
+      {saveError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{saveError}</p>}
 
       {/* Action Footer */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-warm pt-4">
