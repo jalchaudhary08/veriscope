@@ -18,7 +18,7 @@ export async function signIn(formData: FormData) {
   if (error) redirect("/login?error=credentials");
 
   const next = readField(formData, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/workspace");
+  redirect(next === "/workspace" || next.startsWith("/workspace/") ? next : "/workspace");
 }
 
 export async function signUp(formData: FormData) {
@@ -36,7 +36,7 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/callback?next=/workspace`,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://veriscope-nu.vercel.app"}/auth/callback?next=/workspace`,
     },
   });
 
