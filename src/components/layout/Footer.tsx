@@ -24,7 +24,7 @@ export function Footer() {
           <div>
             <p className="font-mono text-[9px] font-semibold uppercase tracking-[.2em] text-ink-subtle">Explore VeriScope</p>
             <ul className="mt-5 space-y-3.5 text-sm">
-              {[{label:"Workspace",href:"/workspace"},{label:"Pricing & ROI",href:"/pricing"},{label:"Contact",href:"/contact"},{label:"Security",href:"/security"},{label:"Privacy",href:"/privacy"}].map((item)=><li key={item.href}><Link href={item.href} className="inline-flex items-center gap-1 text-ink-muted transition-colors hover:text-accent">{item.label}<ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" /></Link></li>)}
+              {[{label:"Workspace",href:"/workspace"},{label:"Pricing & ROI",href:"/pricing"},{label:"Contact",href:"/contact"},{label:"Security",href:"/security"},{label:"Privacy",href:"/privacy"}].map((item)=><li key={item.href}><Link href={item.href} className="inline-flex items-center gap-1 text-ink-muted transition-colors hover:text-accent">{item.label}<ArrowUpRight className="h-3 w-3 opacity-45 transition-opacity" /></Link></li>)}
             </ul>
           </div>
         </div>
