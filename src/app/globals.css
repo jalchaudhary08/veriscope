@@ -47,14 +47,13 @@
 }
 
 
-/* Keep primary actions usable on narrow and touch-first screens, including
-   browsers requesting a desktop layout on a phone. */
+/* Keep the mobile hero actions stacked without changing desktop layouts. */
 .hero-actions > a,
 .hero-actions > button {
   min-width: 0;
 }
 
-@media (max-width: 639px), (pointer: coarse) {
+@media (max-width: 639px) {
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
