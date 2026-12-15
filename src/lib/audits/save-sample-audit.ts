@@ -23,24 +23,29 @@ export async function saveSampleAudit(
     checkpoints: mode.checkpoints,
   };
 
+  const auditInsert = {
+    user_id: userId,
+    audit_type: modeId,
+    title: `Sample ${mode.shortTitle} run`,
+    source_filename: documents.map((doc) => doc.filename).join(", "),
+    status: "completed",
+    summary: {
+      sample: true,
+      total_documents: documents.length,
+      verified_checks: mode.kpis.verifiedChecks,
+      flagged_items: mode.kpis.flaggedItems,
+      identified_variance: mode.kpis.identifiedVariance,
+    },
+    result,
+    completed_at: new Date().toISOString(),
+  };
+
+  // The installed Supabase type package currently resolves these generated
+  // table insert types to never. Keep the runtime payload explicit above and
+  // narrow only at this SDK boundary; database constraints and RLS still apply.
   const { data: audit, error: auditError } = await supabase
     .from("audit_runs")
-    .insert({
-      user_id: userId,
-      audit_type: modeId,
-      title: `Sample ${mode.shortTitle} run`,
-      source_filename: documents.map((doc) => doc.filename).join(", "),
-      status: "completed",
-      summary: {
-        sample: true,
-        total_documents: documents.length,
-        verified_checks: mode.kpis.verifiedChecks,
-        flagged_items: mode.kpis.flaggedItems,
-        identified_variance: mode.kpis.identifiedVariance,
-      },
-      result,
-      completed_at: new Date().toISOString(),
-    })
+    .insert(auditInsert as never)
     .select("id")
     .single();
 
@@ -70,7 +75,7 @@ export async function saveSampleAudit(
   if (findings.length) {
     const { error: findingsError } = await supabase
       .from("audit_findings")
-      .insert(findings);
+      .insert(findings as never);
 
     if (findingsError) {
       await supabase.from("audit_runs").delete().eq("id", audit.id);
