@@ -59,26 +59,28 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-border-warm/90 bg-cream/95 shadow-[0_3px_16px_rgba(35,29,22,.035)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl sm:gap-3" aria-label="VeriScope home">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-[13px] bg-charcoal text-cream shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-10 sm:w-10">
+        <div className="mx-auto flex w-full min-w-0 max-w-[1440px] items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 lg:px-10">
+          <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-2 rounded-xl sm:gap-3" aria-label="VeriScope home">
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-charcoal text-cream shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 sm:h-10 sm:w-10">
               <FileSearch className="h-[18px] w-[18px] text-[#F08A68]" />
               <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-cream bg-[#69A58A]" />
             </span>
             <span className="flex flex-col">
-              <span className="font-serif text-[21px] font-semibold leading-none tracking-[-.04em] text-ink sm:text-[23px]">VeriScope</span>
-              <span className="mt-1.5 font-mono text-[7px] uppercase tracking-[.2em] text-ink-subtle sm:text-[8px]">AI document audit</span>
+              <span className="font-serif text-[19px] font-semibold leading-none tracking-[-.04em] text-ink sm:text-[23px]">VeriScope</span>
+              <span className="mt-1 hidden font-mono text-[7px] uppercase tracking-[.2em] text-ink-subtle min-[390px]:block sm:text-[8px]">AI document audit</span>
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href="/login" className="rounded-full px-2 py-2 font-mono text-[9px] font-semibold uppercase tracking-[.12em] text-ink-muted transition-colors hover:text-accent sm:px-3 sm:text-[10px]">Sign in</Link>
-            <Button asChild size="sm" className="h-9 rounded-full px-3 text-[10px] font-bold tracking-wide shadow-[0_5px_14px_rgba(215,101,67,.16)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(215,101,67,.24)] active:scale-[.97] sm:h-10 sm:px-4 sm:text-[11px]">
-              <Link href="/workspace">Open workspace <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Button asChild size="sm" variant="outline" className="h-8 rounded-full border-border-strong bg-cream-elevated px-2.5 text-[9px] font-bold tracking-wide transition-all hover:border-accent/40 hover:bg-white sm:h-10 sm:px-4 sm:text-[11px]">
+              <Link href="/login">Log in</Link>
+            </Button>
+            <Button asChild size="sm" className="h-8 rounded-full px-2.5 text-[9px] font-bold tracking-wide shadow-[0_5px_14px_rgba(215,101,67,.16)] transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(215,101,67,.24)] active:scale-[.97] sm:h-10 sm:px-4 sm:text-[11px]">
+              <Link href="/signup">Create account <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" /></Link>
             </Button>
             <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
               onClick={() => setMenuOpen((value) => !value)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-warm bg-cream-elevated text-ink shadow-sm transition-all duration-200 hover:border-accent/40 hover:bg-accent-soft active:scale-95 sm:h-10 sm:w-10">
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border-warm bg-cream-elevated text-ink shadow-sm transition-all duration-200 hover:border-accent/40 hover:bg-accent-soft active:scale-95 sm:h-10 sm:w-10">
               {menuOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </button>
           </div>

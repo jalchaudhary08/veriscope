@@ -112,3 +112,13 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Mobile layout guardrails */
+@layer base {
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; }
+  body, main, section, header, footer { min-width: 0; }
+  h1, h2, h3, p, a, button, label { overflow-wrap: anywhere; }
+}
+@media (max-width: 639px) {
+  .pill-label { max-width: 100%; white-space: normal; font-size: 8px; letter-spacing: .12em; }
+}

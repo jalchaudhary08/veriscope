@@ -29,23 +29,23 @@ export function HeroSection({ selectedMode, onSelectMode, onNavigate }: HeroSect
     <section id="overview" className="relative isolate overflow-hidden pt-9 sm:pt-14 lg:pt-16">
       <div className="soft-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] opacity-70" />
       <div className="pointer-events-none absolute -right-36 top-12 -z-10 h-[430px] w-[430px] rounded-full bg-accent-soft/60 blur-[90px]" />
-      <div className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6 sm:pb-20 lg:px-10 lg:pb-24">
-        <div className="grid items-center gap-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14">
-          <div className="relative z-10">
+      <div className="mx-auto w-full min-w-0 max-w-[1440px] px-4 pb-12 sm:px-6 sm:pb-20 lg:px-10 lg:pb-24">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14">
+          <div className="relative z-10 min-w-0">
             <div className="pill-label">For finance, ops & procurement</div>
-            <h1 className="mt-6 max-w-[760px] font-serif text-[42px] leading-[.99] tracking-[-.055em] text-ink sm:text-6xl lg:text-[clamp(3.7rem,5.3vw,5.35rem)]">
+            <h1 className="mt-5 w-full max-w-[760px] break-words font-serif text-[clamp(2.1rem,9.2vw,3rem)] leading-[1.02] tracking-[-.055em] text-ink sm:mt-6 sm:text-6xl lg:text-[clamp(3.7rem,5.3vw,5.35rem)]">
               Find the errors hiding in your <span className="italic text-accent">business documents.</span>
             </h1>
-            <p className="mt-6 max-w-[590px] text-[15px] leading-7 text-ink-muted sm:text-[17px] sm:leading-8">
+            <p className="mt-5 w-full max-w-[590px] text-[14px] leading-6 text-ink-muted sm:mt-6 sm:text-[17px] sm:leading-8">
               VeriScope checks commercial electricity bills, solar statements, contracts and invoices — so your team can spot incorrect charges, missing credits and changed terms before they become costly.
             </p>
-            <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
+            <div className="mt-7 flex w-full min-w-0 flex-col gap-3 min-[440px]:flex-row">
               <Button size="lg" onClick={() => onNavigate("audit-products")}
-                className="h-[52px] rounded-full px-6 text-xs font-bold uppercase tracking-[.12em] shadow-[0_8px_20px_rgba(215,101,67,.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(215,101,67,.28)] active:translate-y-0">
+                className="h-[50px] w-full justify-center rounded-full px-4 text-[10px] font-bold uppercase tracking-[.1em] shadow-[0_8px_20px_rgba(215,101,67,.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(215,101,67,.28)] active:translate-y-0">
                 Explore audit tools <ArrowUpRight className="h-4 w-4" />
               </Button>
               <Button asChild size="lg" variant="outline"
-                className="h-[52px] rounded-full border-border-strong bg-cream-elevated/80 px-6 text-xs font-bold uppercase tracking-[.1em] transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white">
+                className="h-[50px] w-full justify-center rounded-full border-border-strong bg-cream-elevated/80 px-4 text-[10px] font-bold uppercase tracking-[.1em] transition-all sm:w-auto" hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white">
                 <Link href="/workspace">Open sample workspace <ArrowRight className="h-4 w-4" /></Link>
               </Button>
             </div>
@@ -56,10 +56,10 @@ export function HeroSection({ selectedMode, onSelectMode, onNavigate }: HeroSect
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[690px] lg:ml-auto">
+          <div className="relative mx-auto w-full min-w-0 max-w-[690px] lg:ml-auto">
             <div className="pointer-events-none absolute -left-7 top-12 h-32 w-32 rounded-full border border-accent/15 sm:-left-10 sm:h-44 sm:w-44" />
             <div className="pointer-events-none absolute -bottom-8 -right-6 h-36 w-36 rounded-full bg-[#dce9df]/70 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[28px] border border-[#3b3731] bg-[#171614] p-3 text-[#f7f3ec] shadow-[0_28px_80px_rgba(30,25,19,.22)] sm:rounded-[32px] sm:p-5">
+            <div className="relative w-full min-w-0 overflow-hidden rounded-[24px] border border-[#3b3731] bg-[#171614] p-2.5 text-[#f7f3ec] shadow-[0_28px_80px_rgba(30,25,19,.22)] sm:rounded-[32px] sm:p-5">
               <div className="flex items-center justify-between gap-3 border-b border-white/10 px-2 pb-4 pt-1 sm:px-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#f08a68]"><ScanLine className="h-4 w-4" /></span>
@@ -107,9 +107,9 @@ export function HeroSection({ selectedMode, onSelectMode, onNavigate }: HeroSect
                       </div>
                       <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d76543]/35 bg-[#d76543]/10 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-wider text-[#f49a78]"><AlertTriangle className="h-3 w-3" />{mode.heroStatus}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-2.5">
                       {mode.heroMetrics.map((metric) => (
-                        <div key={metric.label} className="rounded-2xl border border-white/[.07] bg-[#24221e] p-3.5 sm:p-4">
+                        <div key={metric.label} className="min-w-0 rounded-2xl border border-white/[.07] bg-[#24221e] p-3 sm:p-4">
                           <p className="font-mono text-[8px] uppercase tracking-[.14em] text-white/40">{metric.label}</p>
                           <p className={cn("mt-2 break-words font-mono text-[16px] font-semibold sm:text-lg",
                             metric.tone === "accent" ? "text-[#f08a68]" : metric.tone === "sage" ? "text-emerald-300" : "text-white")}>{metric.value}</p>
