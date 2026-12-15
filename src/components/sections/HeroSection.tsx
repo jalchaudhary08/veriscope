@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, AlertTriangle, FileText } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, CheckCircle2, AlertTriangle, FileText,
+  Sparkles, ShieldCheck, ScanLine, CircleDot
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AUDIT_MODES, type AuditModeId } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
@@ -14,235 +17,143 @@ interface HeroSectionProps {
 }
 
 const TICKER_ITEMS = [
-  "SAMPLE CHECK: FUEL RIDER +$1,240.80 VARIANCE FLAGGED",
-  "POWER FACTOR 0.962 -> OMITTED CREDIT DETECTED",
-  "SOLAR NEM EXPORT: 3,310 KWH UNCREDITED GAP",
-  "MSA RATE CARD DIFF: $145/HR VS $165/HR INVOICED",
-  "LEASE CAM AUDIT: CAPEX PASS-THROUGH EXCLUDED",
+  "RATE DRIFT DETECTED", "MISSING CREDITS FLAGGED", "PAGE-LEVEL EVIDENCE",
+  "CONTRACT TERMS COMPARED", "CUSTOM CHECKLISTS",
 ];
 
-export function HeroSection({
-  selectedMode,
-  onSelectMode,
-  onNavigate,
-}: HeroSectionProps) {
+export function HeroSection({ selectedMode, onSelectMode, onNavigate }: HeroSectionProps) {
   const [previewTab, setPreviewTab] = useState<"verified" | "raw">("verified");
   const mode = AUDIT_MODES[selectedMode];
 
   return (
-    <section id="overview" className="relative overflow-hidden pt-8 sm:pt-12">
-      <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8 lg:pb-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-warm bg-cream-elevated px-3 py-1">
-              <span className="h-2 w-2 rounded-full bg-sage" />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-                FOR FINANCE, OPS &amp; PROCUREMENT · SAMPLE PREVIEW
-              </span>
-            </div>
-
-            <h1 className="mt-5 font-serif text-4xl leading-[1.03] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
-              Catch every{" "}
-              <span className="italic text-accent">billing &amp; contract error</span>{" "}
-              before you pay.
+    <section id="overview" className="relative isolate overflow-hidden pt-9 sm:pt-14 lg:pt-16">
+      <div className="soft-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] opacity-70" />
+      <div className="pointer-events-none absolute -right-36 top-12 -z-10 h-[430px] w-[430px] rounded-full bg-accent-soft/60 blur-[90px]" />
+      <div className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6 sm:pb-20 lg:px-10 lg:pb-24">
+        <div className="grid items-center gap-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-14">
+          <div className="relative z-10">
+            <div className="pill-label">For finance, ops & procurement</div>
+            <h1 className="mt-6 max-w-[760px] font-serif text-[42px] leading-[.99] tracking-[-.055em] text-ink sm:text-6xl lg:text-[clamp(3.7rem,5.3vw,5.35rem)]">
+              Find the errors hiding in your <span className="italic text-accent">business documents.</span>
             </h1>
-
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
-              VeriScope audits commercial electricity bills, solar net-metering
-              statements, vendor contracts, and custom PDF checklists—surfacing
-              calculation errors, rate drift, and missing credits with
-              source-page evidence.
+            <p className="mt-6 max-w-[590px] text-[15px] leading-7 text-ink-muted sm:text-[17px] sm:leading-8">
+              VeriScope checks commercial electricity bills, solar statements, contracts and invoices — so your team can spot incorrect charges, missing credits and changed terms before they become costly.
             </p>
-
-            {/* Quick 4-Workflow Switcher + Direct Product Links */}
-            <div className="mt-6 rounded-xl border border-border-warm bg-cream-elevated p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-                  4 AUDIT WORKFLOWS · PREVIEWING {mode.code}
-                </span>
-                <Link
-                  href={mode.slug}
-                  className="font-mono text-[11px] font-medium text-accent hover:underline"
-                >
-                  Open {mode.shortTitle} Page →
-                </Link>
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {(Object.keys(AUDIT_MODES) as AuditModeId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onSelectMode(id)}
-                    className={cn(
-                      "rounded-lg px-2.5 py-1.5 font-mono text-[11px] transition-colors cursor-pointer",
-                      selectedMode === id
-                        ? "bg-charcoal text-cream"
-                        : "bg-cream text-ink-muted hover:bg-cream-muted hover:text-ink"
-                    )}
-                  >
-                    {AUDIT_MODES[id].shortTitle}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-8 flex flex-col gap-3 min-[440px]:flex-row">
+              <Button size="lg" onClick={() => onNavigate("audit-products")}
+                className="h-[52px] rounded-full px-6 text-xs font-bold uppercase tracking-[.12em] shadow-[0_8px_20px_rgba(215,101,67,.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(215,101,67,.28)] active:translate-y-0">
+                Explore audit tools <ArrowUpRight className="h-4 w-4" />
+              </Button>
+              <Button asChild size="lg" variant="outline"
+                className="h-[52px] rounded-full border-border-strong bg-cream-elevated/80 px-6 text-xs font-bold uppercase tracking-[.1em] transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white">
+                <Link href="/workspace">Open sample workspace <ArrowRight className="h-4 w-4" /></Link>
+              </Button>
             </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button
-                size="lg"
-                onClick={() => onNavigate("audit-products")}
-                className="font-mono text-xs uppercase tracking-wider"
-              >
-                Explore 4 Audit Products
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="font-mono text-xs uppercase tracking-wider"
-              >
-                <Link href="/workspace">Open Sample Workspace</Link>
-              </Button>
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-border-warm pt-5">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink-muted"><ShieldCheck className="h-4 w-4 text-sage" /> Evidence-led findings</span>
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink-muted"><FileText className="h-4 w-4 text-accent" /> Four audit workflows</span>
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-ink-muted"><Sparkles className="h-4 w-4 text-accent" /> Clear review experience</span>
             </div>
           </div>
 
-          {/* Right Dark Charcoal Document Window */}
-          <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-charcoal-border bg-charcoal p-4 text-cream shadow-2xl sm:p-5">
-              {/* Window Top Chrome */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-charcoal-border pb-3.5">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E06C52]" />
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E5B567]" />
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5EA27E]" />
-                  <span className="ml-2 truncate font-mono text-[11px] text-cream/70">
-                    {mode.heroFilename}
-                  </span>
+          <div className="relative mx-auto w-full max-w-[690px] lg:ml-auto">
+            <div className="pointer-events-none absolute -left-7 top-12 h-32 w-32 rounded-full border border-accent/15 sm:-left-10 sm:h-44 sm:w-44" />
+            <div className="pointer-events-none absolute -bottom-8 -right-6 h-36 w-36 rounded-full bg-[#dce9df]/70 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[28px] border border-[#3b3731] bg-[#171614] p-3 text-[#f7f3ec] shadow-[0_28px_80px_rgba(30,25,19,.22)] sm:rounded-[32px] sm:p-5">
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 px-2 pb-4 pt-1 sm:px-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#f08a68]"><ScanLine className="h-4 w-4" /></span>
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[10px] font-semibold tracking-[.08em] text-white/85">VERISCOPE / AUDIT PREVIEW</p>
+                    <p className="mt-0.5 font-mono text-[8px] tracking-[.12em] text-white/40">ILLUSTRATIVE SAMPLE DATA</p>
+                  </div>
                 </div>
-
-                {/* Toggle Pill */}
-                <div className="inline-flex rounded-lg border border-charcoal-border bg-charcoal-soft p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTab("verified")}
-                    className={cn(
-                      "rounded-md px-2.5 py-1 font-mono text-[10px] font-medium transition-colors cursor-pointer",
-                      previewTab === "verified"
-                        ? "bg-accent text-white"
-                        : "text-cream/65 hover:text-cream"
-                    )}
-                  >
-                    Sample Audit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTab("raw")}
-                    className={cn(
-                      "rounded-md px-2.5 py-1 font-mono text-[10px] font-medium transition-colors cursor-pointer",
-                      previewTab === "raw"
-                        ? "bg-cream/15 text-cream"
-                        : "text-cream/65 hover:text-cream"
-                    )}
-                  >
-                    Raw Extract
-                  </button>
+                <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                  <span className="font-mono text-[8px] font-semibold uppercase tracking-[.12em] text-emerald-200">Review ready</span>
                 </div>
               </div>
 
-              {previewTab === "verified" ? (
-                <div className="mt-4 space-y-3">
-                  {/* Entity Header Card */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-charcoal-border bg-charcoal-card px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-cream/55">
-                        {mode.sampleLabel}
-                      </p>
-                      <p className="mt-0.5 truncate font-serif text-xl text-cream">
-                        {mode.heroEntity}
-                      </p>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F48B6C]">
-                      <AlertTriangle className="h-3 w-3" />
-                      {mode.heroStatus}
-                    </span>
+              <div className="px-1 pt-4 sm:px-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[9px] uppercase tracking-[.2em] text-white/45">Choose an audit preview</p>
+                    <p className="mt-1 font-serif text-xl tracking-tight sm:text-2xl">{mode.shortTitle}</p>
                   </div>
+                  <div className="inline-flex rounded-full border border-white/10 bg-white/[.06] p-1">
+                    <button type="button" onClick={() => setPreviewTab("verified")}
+                      className={cn("rounded-full px-3 py-1.5 font-mono text-[9px] transition-all", previewTab === "verified" ? "bg-[#d76543] text-white shadow-sm" : "text-white/55 hover:text-white")}>Findings</button>
+                    <button type="button" onClick={() => setPreviewTab("raw")}
+                      className={cn("rounded-full px-3 py-1.5 font-mono text-[9px] transition-all", previewTab === "raw" ? "bg-white/15 text-white" : "text-white/55 hover:text-white")}>Raw data</button>
+                  </div>
+                </div>
 
-                  {/* 2x2 Extracted Metrics Grid */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {mode.heroMetrics.map((metric) => (
-                      <div
-                        key={metric.label}
-                        className="rounded-xl border border-charcoal-border bg-charcoal-card p-3.5"
-                      >
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-cream/50">
-                          {metric.label}
-                        </p>
-                        <p
-                          className={cn(
-                            "mt-1 font-mono text-lg font-semibold",
-                            metric.tone === "accent"
-                              ? "text-[#F48B6C]"
-                              : metric.tone === "sage"
-                                ? "text-[#6EE7B7]"
-                                : "text-cream"
-                          )}
-                        >
-                          {metric.value}
-                        </p>
-                        <p className="mt-0.5 text-xs text-cream/60">
-                          {metric.subtext}
-                        </p>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {(Object.keys(AUDIT_MODES) as AuditModeId[]).map((id) => (
+                    <button key={id} type="button" onClick={() => onSelectMode(id)}
+                      className={cn("rounded-full border px-3 py-2 font-mono text-[9px] transition-all duration-200 active:scale-95",
+                        selectedMode === id ? "border-[#d76543]/70 bg-[#d76543]/15 text-[#ffab8c]" : "border-white/10 bg-white/[.035] text-white/55 hover:border-white/25 hover:text-white")}>
+                      {AUDIT_MODES[id].shortTitle}
+                    </button>
+                  ))}
+                </div>
+
+                {previewTab === "verified" ? (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#24221e] p-4">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[8px] uppercase tracking-[.18em] text-white/40">{mode.sampleLabel}</p>
+                        <p className="mt-1 truncate font-serif text-lg sm:text-xl">{mode.heroEntity}</p>
                       </div>
-                    ))}
-                  </div>
-
-                  {/* Light Summary Strip Inside Dark Card */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-cream-elevated px-4 py-3 text-ink">
-                    <div className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-sage" />
-                      <span className="font-mono text-[11px] text-ink-muted">
-                        {mode.heroBottomNote}
-                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#d76543]/35 bg-[#d76543]/10 px-2.5 py-1.5 font-mono text-[8px] uppercase tracking-wider text-[#f49a78]"><AlertTriangle className="h-3 w-3" />{mode.heroStatus}</span>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-accent">
-                      {mode.heroBottomVariance}
-                    </span>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {mode.heroMetrics.map((metric) => (
+                        <div key={metric.label} className="rounded-2xl border border-white/[.07] bg-[#24221e] p-3.5 sm:p-4">
+                          <p className="font-mono text-[8px] uppercase tracking-[.14em] text-white/40">{metric.label}</p>
+                          <p className={cn("mt-2 break-words font-mono text-[16px] font-semibold sm:text-lg",
+                            metric.tone === "accent" ? "text-[#f08a68]" : metric.tone === "sage" ? "text-emerald-300" : "text-white")}>{metric.value}</p>
+                          <p className="mt-1 text-[10px] leading-4 text-white/45">{metric.subtext}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-col gap-2 rounded-2xl bg-[#f8f5ef] p-3.5 text-[#25221e] sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#28785a]" /><span className="font-mono text-[9px] leading-4 text-[#70695f]">{mode.heroBottomNote}</span></div>
+                      <span className="font-mono text-[11px] font-semibold text-[#d76543]">{mode.heroBottomVariance}</span>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="mt-4 rounded-xl border border-charcoal-border bg-charcoal-card p-4 font-mono text-xs leading-relaxed text-cream/80">
-                  <div className="mb-2 flex items-center gap-2 text-cream/50">
-                    <FileText className="h-3.5 w-3.5" />
-                    <span>EXTRACTED RAW TEXT STREAM (SAMPLE)</span>
+                ) : (
+                  <div className="mt-4 rounded-2xl border border-white/10 bg-[#24221e] p-4 font-mono text-[10px] leading-6 text-white/70">
+                    <div className="mb-2 flex items-center gap-2 text-white/40"><FileText className="h-3.5 w-3.5" /> EXTRACTED SAMPLE FIELDS</div>
+                    <pre className="overflow-x-auto whitespace-pre-wrap">{'[DOCUMENT] ' + mode.heroFilename + '\n[ENTITY]   ' + mode.heroEntity + '\n[MODE]     ' + mode.title + '\n[CHECK 01] ' + mode.heroMetrics[0]?.label + ': ' + mode.heroMetrics[0]?.value + '\n[CHECK 02] ' + mode.heroMetrics[1]?.label + ': ' + mode.heroMetrics[1]?.value + '\n[VARIANCE] ' + mode.heroBottomVariance}</pre>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap text-[11px] leading-6 text-cream/75">
-                    {`[DOC_ID]: ${mode.heroFilename}
-[ENTITY]: ${mode.heroEntity}
-[MODE]: ${mode.title}
-[CHECK_01]: ${mode.heroMetrics[0]?.label} -> ${mode.heroMetrics[0]?.value}
-[CHECK_02]: ${mode.heroMetrics[1]?.label} -> ${mode.heroMetrics[1]?.value}
-[CHECK_03]: ${mode.heroMetrics[2]?.label} -> ${mode.heroMetrics[2]?.value}
-[VARIANCE]: ${mode.heroBottomVariance}`}
-                  </pre>
+                )}
+
+                <div className="mt-4 flex items-center justify-between border-t border-white/10 px-1 pt-3">
+                  <span className="font-mono text-[8px] uppercase tracking-[.16em] text-white/35">Sample interface · Not a live audit</span>
+                  <Link href={mode.slug} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#f08a68] transition-colors hover:text-white">Explore workflow <ArrowUpRight className="h-3.5 w-3.5" /></Link>
                 </div>
-              )}
+              </div>
+            </div>
+
+            <div className="animate-float absolute -left-4 top-[18%] hidden items-center gap-2.5 rounded-2xl border border-border-warm bg-cream-elevated px-4 py-3 shadow-float sm:flex lg:-left-8">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage-soft text-sage"><CheckCircle2 className="h-4 w-4" /></span>
+              <span><span className="block text-[10px] font-bold text-ink">Evidence attached</span><span className="mt-0.5 block font-mono text-[8px] text-ink-subtle">PAGE-LEVEL REFERENCES</span></span>
+            </div>
+            <div className="animate-float absolute -bottom-6 right-5 hidden items-center gap-2.5 rounded-2xl border border-border-warm bg-cream-elevated px-4 py-3 shadow-float [animation-delay:1.2s] sm:flex">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent"><CircleDot className="h-4 w-4" /></span>
+              <span><span className="block text-[10px] font-bold text-ink">Variance flagged</span><span className="mt-0.5 block font-mono text-[8px] text-ink-subtle">REVIEW THE SOURCE</span></span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Full-Width Dark Ticker Strip */}
-      <div className="border-y border-charcoal-border bg-charcoal py-3 text-cream">
+      <div className="overflow-hidden border-y border-charcoal-border bg-charcoal py-3.5 text-cream">
         <div className="overflow-hidden whitespace-nowrap">
           <div className="animate-ticker inline-flex items-center gap-10">
-            {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-              <span
-                key={`${item}-${idx}`}
-                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cream/80"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                {item}
+            {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, index) => (
+              <span key={item + index} className="inline-flex items-center gap-2.5 font-mono text-[9px] font-medium uppercase tracking-[.18em] text-white/65 sm:text-[10px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />{item}
               </span>
             ))}
           </div>
