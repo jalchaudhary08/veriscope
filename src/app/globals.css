@@ -54,6 +54,7 @@
   0%, 100% { box-shadow: 0 0 0 0 rgba(215,101,67,.12); }
   50% { box-shadow: 0 0 0 8px rgba(215,101,67,0); }
 }
+@keyframes loading-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(220%); } }
 @keyframes sheen {
   0% { background-position: -180% 0; }
   100% { background-position: 180% 0; }
