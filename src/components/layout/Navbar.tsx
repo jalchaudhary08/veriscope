@@ -37,7 +37,6 @@ const COMPANY_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const activeProduct = PRODUCTS.some((item) => item.href === pathname);
 
   useEffect(() => {
     if (!menuOpen) return;
