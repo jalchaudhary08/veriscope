@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 const AUDIT_MODE_ORDER: AuditModeId[] = ["electricity", "solar", "comparison", "custom"];
 const MODE_ICON = { electricity: Zap, solar: Sun, comparison: Layers, custom: Sparkles } as const;
 
-type Props = { email: string; fullName: string | null };
+type Props = { email: string; fullName: string | null; userId: string };
 
-export default function WorkspaceClient({ email, fullName }: Props) {
+export default function WorkspaceClient({ email, fullName, userId }: Props) {
   const [selectedMode, setSelectedMode] = useState<AuditModeId>("electricity");
   const [lastRunTimestamp, setLastRunTimestamp] = useState<string | null>(null);
   const mode = AUDIT_MODES[selectedMode];
@@ -70,7 +70,7 @@ export default function WorkspaceClient({ email, fullName }: Props) {
         </section>
         <section className="py-12 sm:py-14">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <UploadPreviewSection selectedMode={selectedMode} onAuditCompleted={handleAuditCompleted} />
+            <UploadPreviewSection selectedMode={selectedMode} userId={userId} onAuditCompleted={handleAuditCompleted} />
             <CustomInstructionSection selectedMode={selectedMode} />
           </div>
         </section>
