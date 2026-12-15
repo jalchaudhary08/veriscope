@@ -40,18 +40,19 @@ export async function saveSampleAudit(
     completed_at: new Date().toISOString(),
   };
 
-  // The installed Supabase type package currently resolves these generated
-  // table insert types to never. Keep the runtime payload explicit above and
-  // narrow only at this SDK boundary; database constraints and RLS still apply.
-  const { data: audit, error: auditError } = await supabase
+  const { data, error: auditError } = await supabase
     .from("audit_runs")
     .insert(auditInsert as never)
     .select("id")
     .single();
 
-  if (auditError || !audit) {
+  if (auditError || !data) {
     throw new Error("Your sample run could not be saved. Please try again.");
   }
+
+  // Generated database types currently infer this response as an empty type.
+  // The selected column is the UUID primary key id in audit_runs.
+  const audit = data as unknown as { id: string };
 
   const findings = mode.findings.map((finding) => ({
     audit_id: audit.id,
@@ -83,5 +84,5 @@ export async function saveSampleAudit(
     }
   }
 
-  return audit.id as string;
+  return audit.id;
 }
