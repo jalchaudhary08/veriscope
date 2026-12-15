@@ -36,7 +36,7 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://veriscope-nu.vercel.app"}/auth/callback?next=/workspace`,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "http://localhost:3000")}/auth/callback?next=/workspace`,
     },
   });
 
