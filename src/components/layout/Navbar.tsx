@@ -88,6 +88,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <Link href="/login" className="hidden rounded-lg px-2 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted hover:text-ink sm:inline-flex">Sign in</Link>
           <Button asChild size="sm" className="hidden sm:inline-flex font-mono text-[10px] uppercase tracking-wider">
             <Link href="/workspace">Open Workspace <ArrowRight className="h-3.5 w-3.5" /></Link>
           </Button>
@@ -184,7 +185,15 @@ export function Navbar() {
                 );
               })}
             </div>
-            <Button asChild size="lg" className="mt-6 w-full font-mono text-xs uppercase tracking-wider">
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <Button asChild size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                <Link href="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+              </Button>
+              <Button asChild size="lg" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                <Link href="/signup" onClick={() => setMenuOpen(false)}>Create account</Link>
+              </Button>
+            </div>
+            <Button asChild size="lg" className="mt-2 w-full font-mono text-xs uppercase tracking-wider">
               <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open Audit Workspace <ArrowRight className="h-4 w-4" /></Link>
             </Button>
             <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-subtle">Phase 1 is an interactive sample preview. Audit results are illustrative.</p>
