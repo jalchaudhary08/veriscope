@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/workspace";
+      const safeNext = next === "/workspace" || next.startsWith("/workspace/") ? next : "/workspace";
       return NextResponse.redirect(new URL(safeNext, request.url));
     }
   }
