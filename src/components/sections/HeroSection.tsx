@@ -45,7 +45,7 @@ export function HeroSection({ selectedMode, onSelectMode, onNavigate }: HeroSect
                 Explore audit tools <ArrowUpRight className="h-4 w-4" />
               </Button>
               <Button asChild size="lg" variant="outline"
-                className="h-[50px] w-full justify-center rounded-full border-border-strong bg-cream-elevated/80 px-4 text-[10px] font-bold uppercase tracking-[.1em] transition-all sm:w-auto" hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white">
+                className="h-[50px] w-full justify-center rounded-full border-border-strong bg-cream-elevated/80 px-4 text-[10px] font-bold uppercase tracking-[.1em] transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-white sm:w-auto">
                 <Link href="/workspace">Open sample workspace <ArrowRight className="h-4 w-4" /></Link>
               </Button>
             </div>
