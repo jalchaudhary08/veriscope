@@ -88,10 +88,10 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild size="sm" className="inline-flex font-mono text-[9px] uppercase tracking-wider sm:text-[10px]">
+          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
             <Link href="/login">Log in</Link>
           </Button>
-          <Button asChild size="sm" className="inline-flex font-mono text-[9px] uppercase tracking-wider sm:text-[10px]">
+          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
             <Link href="/signup">Create account</Link>
           </Button>
           <Button asChild size="sm" className="hidden sm:inline-flex font-mono text-[10px] uppercase tracking-wider">
