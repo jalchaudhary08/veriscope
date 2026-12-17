@@ -1,4 +1,5 @@
 export const MAX_PDF_BYTES=4*1024*1024;
+export const MAX_REQUEST_BYTES=4*1024*1024;
 export const AUDIT_TYPES=["electricity","solar","comparison","custom"] as const;
 export const RULE_FIELDS=["account_number","billing_period","total_amount","due_date","meter_number","units_consumed","rate_per_unit","tax_amount","invoice_number"] as const;
 export const RULE_OPERATORS=["equals","not_equals","greater_than","less_than","exists","not_exists"] as const;
