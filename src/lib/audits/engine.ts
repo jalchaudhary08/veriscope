@@ -1,6 +1,7 @@
 import "server-only";
+import type { Json } from "@/types/database";
 export type AuditRule={id?:string;name:string;field_key:string;operator:string;expected_value?:string|null;severity:string};
-export type AuditFinding={category:string;severity:string;title:string;description:string;evidence:Record<string,unknown>};
+export type AuditFinding={category:string;severity:string;title:string;description:string;evidence:Json};
 const patterns:Record<string,RegExp>={
  account_number:/(?:account|customer|consumer)\s*(?:no|number|#|id)?\s*[:#-]?\s*([A-Z0-9-]{5,24})/i,
  billing_period:/(?:billing period|bill period|billing cycle)\s*[:#-]?\s*([A-Z0-9 ,./-]{5,50})/i,
