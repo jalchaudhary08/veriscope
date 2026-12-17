@@ -25,7 +25,8 @@ const config: Config = {
         "charcoal-border": "#2F2C27",
         ink: "#171614",
         "ink-muted": "#5C5852",
-        "ink-subtle": "#858077",
+        // Darkened to meet WCAG AA (4.5:1) on the cream page surfaces.
+        "ink-subtle": "#706B62",
         accent: "#D95D39",
         "accent-hover": "#C24E2C",
         "accent-soft": "#F9EAE5",
