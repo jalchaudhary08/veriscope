@@ -31,12 +31,20 @@ export async function signUp(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const deploymentHost =
+    process.env.VERCEL_URL ??
+    process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
+  ).replace(/\/$/, "");
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "http://localhost:3000")}/auth/callback?next=/workspace`,
+      emailRedirectTo: `${siteUrl}/auth/callback?next=/workspace`,
     },
   });
 
