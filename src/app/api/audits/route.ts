@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient} from "@/lib/supabase/server";
 import {extractPdf} from "@/lib/audits/extract-pdf";
 import {compareDocuments,extractFields,runAudit} from "@/lib/audits/engine";
-import {AUDIT_TYPES,MAX_PDF_BYTES,safeFilename,validatePdf} from "@/lib/audits/validation";
+import {AUDIT_TYPES,MAX_PDF_BYTES,MAX_REQUEST_BYTES,safeFilename,validatePdf} from "@/lib/audits/validation";
 export const runtime="nodejs";
 const bucket="veriscope-private-documents";
 const fail=(error:string,status:number)=>NextResponse.json({error},{status});
@@ -12,7 +12,7 @@ export async function POST(req:Request){
  let form:FormData;try{form=await req.formData();}catch{return fail("Invalid multipart request.",400);}
  const kind=String(form.get("audit_type")??"electricity");if(!AUDIT_TYPES.includes(kind as never))return fail("Unsupported audit type.",400);
  const files=form.getAll("files").filter((x):x is File=>x instanceof File);if(files.length<1||files.length>2||(kind==="comparison"&&files.length!==2)||(kind!=="comparison"&&files.length!==1))return fail("Upload one PDF, or exactly two for comparison.",400);
- try{files.forEach(validatePdf);}catch(e){return fail(e instanceof Error?e.message:"Invalid PDF.",400);}
+ try{files.forEach(validatePdf);if(files.reduce((n,f)=>n+f.size,0)>MAX_REQUEST_BYTES)throw new Error("Combined PDF upload must be 4 MB or smaller.");}catch(e){return fail(e instanceof Error?e.message:"Invalid PDF.",400);}
  const title=String(form.get("title")??"Document audit").trim().slice(0,120)||"Document audit";
  const {data:run,error:re}=await s.from("audit_runs").insert({user_id:user.id,audit_type:kind,title,source_filename:files.map(f=>f.name).join(", "),status:"processing",summary:{sample:false,document_count:files.length}}).select("id").single();if(re||!run)return fail("Could not create audit.",500);
  const paths:string[]=[];
