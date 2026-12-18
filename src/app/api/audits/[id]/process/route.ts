@@ -12,7 +12,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
  const {data:run,error:runError}=await s.from("audit_runs").select("id,audit_type,status").eq("id",id).eq("user_id",user.id).single();
  if(runError||!run)return fail("Audit not found.",404);
  if(run.status==="completed")return fail("This audit has already been processed.",409);
- const {data:documents,error:docsError}=await s.from("audit_documents").select("id,document_role,original_filename,storage_path,file_size_bytes").eq("audit_id",id).eq("user_id",user.id).order("created_at",{ascending:true});
+ const {data:documents,error:docsError}=await s.from("audit_documents").select("id,document_role,original_filename,storage_path,file_size_bytes,processing_status").eq("audit_id",id).eq("user_id",user.id).order("created_at",{ascending:true});
  if(docsError||!documents?.length||documents.length>2)return fail("Uploaded documents not found.",400);
  if(documents.some(d=>d.processing_status==="processing"))return fail("This audit is already being processed.",409);
  await s.from("audit_documents").update({processing_status:"processing",processing_error:null} as never).eq("audit_id",id).eq("user_id",user.id);
