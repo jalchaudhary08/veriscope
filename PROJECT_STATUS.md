@@ -14,7 +14,7 @@ Percentages below are implementation estimates, not end-to-end test coverage.
 | 0 | Repository foundation and CI | 100% | Complete. PR #9 merged. GitHub CI and production deployment passed. |
 | 1 | Frontend verification | 90% | All 15 app page routes exist; responsive layout patterns, mobile navigation, workspace loading/empty/error states and branded global error/404 screens are implemented. Public product pages now gate real uploads and account-specific rules behind sign-in. Static route checks passed on the prior preview. Final visual/button interaction checks on mobile and desktop remain. |
 | 2 | Database | 90% | Supabase PostgreSQL, auth foundation, profiles, audit history, migrations and RLS policies are implemented/inspected. Authenticated multi-user E2E and provider configuration remain. |
-| 3 | Backend | 80% | PR #11 adds signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing, concurrency protection and CSV export. Latest frontend hardening changes are in the same PR. Latest CI and Vercel verification are running; manual authenticated upload and cross-user tests remain. |
+| 3 | Backend | 100% | Implementation complete in PR #11: signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing, owner-scoped findings, comparison, custom rules, CSV export, processing concurrency protection, bounded PDF decompression and incomplete-upload cleanup. Latest GitHub CI and Vercel preview passed. Authenticated real-account E2E and cross-user isolation remain tracked in Phase 7. |
 | 4 | AI integration | 10% | Embedded-text extraction and deterministic checks exist. AI document analysis, OCR-assisted analysis, electricity/solar-specific AI checks and evidence-grounded AI reports remain. |
 | 5 | Storage and security | 65% | Private PDF-only bucket, owner-scoped access, validation and rate-limit foundation are implemented. Resumable uploads, complete recovery testing, retention/deletion controls and full security testing remain. |
 | 6 | Payments and SaaS system | 5% | Pricing page foundation exists. Checkout, Stripe/Razorpay integration, webhooks, usage enforcement, billing history and subscription management remain. |
@@ -61,12 +61,15 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - Raised the per-PDF application limit from 4 MB to the bucket's existing 20 MB cap.
 - PR #11 is open. CI and Vercel both reached READY for commit `b525b3ed60f190641e6f0cc4c35f6b1981d5e19f` (dependency audit, install, typecheck, production build all passed). A later CSV-export commit has been added and requires fresh CI/Vercel verification. This is not yet in production.
 - Added atomic audit processing claims to reduce duplicate concurrent processing.
-- Added owner-scoped CSV export for audit metadata, summary, extracted document fields, findings and result payload; CSV formula-leading values are escaped.
+- Added owner-scoped CSV export for audit metadata, summary, extracted document fields, findings and result payload; leading whitespace/control characters are handled before formula-injection checks.
+- Bounded PDF decompression (8 MB per stream / 32 MB aggregate) and extracted text output (500,000 characters) to reduce decompression-bomb and memory-exhaustion risk.
+- Added owner-scoped cancellation for queued uploads, with atomic state reservation against concurrent processing; the client invokes cleanup after partial direct-upload failures.
+- Upload-session creation now fails closed if the hourly-limit lookup errors; custom-rule lookup errors now fail processing explicitly instead of silently skipping rules.
 
 ## Known limitations — do not describe as complete
 
 - PR #11 replaces the Vercel request-body upload path with direct-to-private-storage uploads up to 20 MB per PDF. It is not yet merged/deployed to production. 400–500 MB files are not supported.
-- Resumable/TUS direct-to-storage uploads and background document processing are not implemented.
+- Resumable/TUS direct-to-storage uploads and background document processing are not implemented. The supported file limit remains 20 MB per PDF.
 - PDF extraction reads embedded text only. Scanned PDFs require OCR, which is not configured.
 - Findings use deterministic rules; no external AI provider is configured. Results are not AI-verified.
 - Electricity/solar audit logic is a foundation, not yet a comprehensive tariff, billing-cycle or solar-performance validator.
