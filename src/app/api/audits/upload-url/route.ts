@@ -17,7 +17,7 @@ export async function POST(req:Request){
  const {count}=await s.from("audit_runs").select("id",{count:"exact",head:true}).eq("user_id",user.id).gte("created_at",new Date(Date.now()-3600000).toISOString());
  if((count??0)>=10)return fail("Hourly audit limit reached.",429);
  const title=String(input.title??"Document audit").trim().slice(0,120)||"Document audit";
- const {data:run,error:runError}=await s.from("audit_runs").insert({user_id:user.id,audit_type:kind,title,source_filename:files.map(f=>f.name).join(", "),status:"processing",summary:{sample:false,document_count:files.length}} as never).select("id").single();
+ const {data:run,error:runError}=await s.from("audit_runs").insert({user_id:user.id,audit_type:kind,title,source_filename:files.map(f=>f.name).join(", "),status:"queued",summary:{sample:false,document_count:files.length}} as never).select("id").single();
  const runId=(run as unknown as {id:string}|null)?.id;if(runError||!runId)return fail("Could not create audit.",500);
  const uploads:Array<{id:string;path:string;token:string;signedUrl:string;name:string;size:number}>=[];
  for(let i=0;i<files.length;i++){
