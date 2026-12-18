@@ -52,6 +52,8 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
     setError(null);
     setMessage(null);
     setDone(false);
+    let auditId: string | null = null;
+    let processingStarted = false;
     try {
       const init = await fetch("/api/audits/upload-url", {
         method: "POST",
@@ -64,6 +66,7 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
       });
       const session = await init.json();
       if (!init.ok) throw new Error(session.error ?? "Could not prepare secure upload.");
+      auditId = typeof session.audit_id === "string" ? session.audit_id : null;
       if (!Array.isArray(session.uploads) || session.uploads.length !== files.length) {
         throw new Error("The upload session response was incomplete. Please retry.");
       }
@@ -77,6 +80,7 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
         if (uploadError) throw new Error("Secure upload failed. Please retry the audit.");
       }
 
+      processingStarted = true;
       const response = await fetch("/api/audits/" + encodeURIComponent(session.audit_id) + "/process", {
         method: "POST",
       });
@@ -87,6 +91,13 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
       setMessage("Audit saved. Open your workspace history to review the extracted fields and findings.");
       onAuditCompleted();
     } catch (caught) {
+      if (auditId && !processingStarted) {
+        try {
+          await fetch("/api/audits/" + encodeURIComponent(auditId) + "/cancel", { method: "POST" });
+        } catch {
+          // Preserve the original upload error; the user can retry from the workspace.
+        }
+      }
       setError(caught instanceof Error ? caught.message : "Audit failed. Please try again.");
     } finally {
       setBusy(false);
