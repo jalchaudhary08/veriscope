@@ -35,6 +35,7 @@ export default async function LoginPage({ searchParams }: Props) {
             <input required type="password" name="password" autoComplete="current-password" className="mt-1.5 w-full rounded-lg border border-border-warm bg-white px-3 py-3 outline-none focus:border-accent" />
           </label>
           <button className="w-full rounded-lg bg-charcoal px-4 py-3 font-medium text-white transition hover:opacity-90">Sign in</button>
+          <div className="text-right"><Link href="/forgot-password" className="text-sm font-medium text-accent underline">Forgot password?</Link></div>
         </form>
         <p className="mt-6 text-center text-sm text-ink-muted">New to VeriScope? <Link className="font-semibold text-accent underline" href="/signup">Create an account</Link></p>
         <Link href="/" className="mt-5 block text-center text-xs text-ink-subtle">Back to home</Link>
