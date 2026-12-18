@@ -44,15 +44,26 @@ export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
   const {data:rules,error:rulesError}=auditRun.audit_type==="custom"?await s.from("audit_rules").select("id,name,field_key,operator,expected_value,severity").eq("user_id",user.id).eq("enabled",true):{data:[],error:null};
   if(rulesError)throw new Error("Could not load your custom audit rules.");
   const findings=runAudit(docs[0].fields,(rules??[]) as never);
-  const aiReview=await reviewDocumentWithAi({auditType:auditRun.audit_type,text:docs[0].text,fields:docs[0].fields,consent:aiConsent});
-  findings.push(...aiReview.findings);
+  // Review every uploaded document independently; comparison audits must not silently ignore the second file.
+  const aiReviews=[];
+  for (const doc of docs) {
+   const review=await reviewDocumentWithAi({auditType:auditRun.audit_type,text:doc.text,fields:doc.fields,consent:aiConsent});
+   aiReviews.push({document_id:doc.id,document_role:doc.role,...review});
+   findings.push(...review.findings.map((finding)=>({
+    ...finding,
+    title:doc.role==="comparison"?"[Comparison document] "+finding.title:"[Primary document] "+finding.title,
+    evidence:{...finding.evidence,document_role:doc.role,document_id:doc.id},
+   })));
+  }
+  const aiReviewStatus=aiReviews.some(x=>x.status==="unavailable")?"unavailable":
+   aiReviews.some(x=>x.status==="completed")?"completed":aiReviews[0]?.status??"not_configured";
   const comparison=docs.length===2?compareDocuments(docs[0].fields,docs[1].fields):null;
   if(comparison)for(const x of comparison.filter(v=>!v.match))findings.push({category:"document_mismatch",severity:"high",title:"Mismatch: "+x.field,description:"Documents contain different or missing values for "+x.field+".",evidence:{primary:x.primary,comparison:x.comparison}});
   const {error:deleteError}=await s.from("audit_findings").delete().eq("audit_id",id);
   if(deleteError)throw new Error("Could not clear previous audit findings.");
   if(findings.length){const {error}=await s.from("audit_findings").insert(findings.map(x=>({audit_id:id,...x})) as never);if(error)throw new Error("Unable to save findings.");}
-  const summary={sample:false,ai_review_status:aiReview.status,document_count:docs.length,total_pages:docs.reduce((n,x)=>n+x.pages,0),fields_detected:Object.keys(docs[0].fields).length,findings:findings.length,high_severity:findings.filter(x=>["high","critical"].includes(x.severity)).length,comparison};
-  const {error:done}=await s.from("audit_runs").update({status:"completed",summary,result:{engine:"deterministic-plus-optional-ai-v1",ai_review:aiReview,limitations:["Scanned PDFs require OCR; OCR is not configured.","AI observations require human verification and are not a final financial determination."],documents:docs.map(x=>({id:x.id,role:x.role,pages:x.pages,fields:x.fields})),comparison},completed_at:new Date().toISOString(),error_message:null} as never).eq("id",id).eq("user_id",user.id);
+  const summary={sample:false,ai_review_status:aiReviewStatus,document_count:docs.length,total_pages:docs.reduce((n,x)=>n+x.pages,0),fields_detected:Object.keys(docs[0].fields).length,findings:findings.length,high_severity:findings.filter(x=>["high","critical"].includes(x.severity)).length,comparison};
+  const {error:done}=await s.from("audit_runs").update({status:"completed",summary,result:{engine:"deterministic-plus-optional-ai-v1",ai_reviews:aiReviews,limitations:["Scanned PDFs require OCR; OCR is not configured.","AI observations require human verification and are not a final financial determination."],documents:docs.map(x=>({id:x.id,role:x.role,pages:x.pages,fields:x.fields})),comparison},completed_at:new Date().toISOString(),error_message:null} as never).eq("id",id).eq("user_id",user.id);
   if(done)throw new Error("Could not finalize audit.");
   return NextResponse.json({audit_id:id,status:"completed",summary},{status:200});
  }catch(e){
