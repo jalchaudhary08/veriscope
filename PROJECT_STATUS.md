@@ -33,8 +33,8 @@ Current phase: Phase 0 — foundation PR and CI verification
 
 ## Open implementation PRs
 
-- PR #7: Phase 3 secure audit backend; open, unmerged. Latest observed head `a2513f1`; GitHub currently reports mergeable=false. Contains deterministic PDF/audit code; final build and authenticated E2E tests remain unverified.
-- PR #8: Google sign-in; open, unmerged. Latest observed head `27e590c`; GitHub currently reports mergeable=false. It contains PR #7 changes plus Google OAuth changes. Do not merge until branch relationship and conflicts are resolved and CI passes.
+- PR #7: Phase 3 secure audit backend; open, unmerged. Latest observed head `a2513f1`; GitHub currently reports mergeable=false. QA found a definite lockfile mismatch: package.json requests `@supabase/ssr 0.12.7` and `@supabase/supabase-js 2.120.1`, while package-lock.json still locks `0.6.1` and `2.57.4`. `npm ci` is expected to fail until lockfile is regenerated. Contains deterministic PDF/audit code; final build and authenticated E2E tests remain unverified.
+- PR #8: Google sign-in; open, unmerged. Latest observed head `27e590c`; GitHub currently reports mergeable=false. It contains PR #7 changes plus Google OAuth changes. Same package.json/package-lock.json mismatch exists. Do not merge until branch relationship and conflicts are resolved and CI passes.
 - The Phase 3 hardening migration filename was reconciled on both PR branches to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`. Both branches have identical blob SHA `e9cbe4ffafb68f7b38f10bd8d406e91d89bec3c2`; the live database was not modified.
 
 ## Supabase
@@ -60,7 +60,7 @@ Current phase: Phase 0 — foundation PR and CI verification
 
 ## Next actions
 
-1. Open the Phase 0 PR from `phase-0-foundation` into `main`.
+1. Phase 0 PR #9 is open from `phase-0-foundation` into `main`; CI run is in progress.
 2. Wait for the new CI workflow; inspect actual Actions logs and fix failures.
 3. Inspect Vercel preview build logs/status for the Phase 0 PR.
 4. Only after Phase 0 CI passes, decide whether to merge Phase 0.
