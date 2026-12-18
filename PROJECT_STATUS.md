@@ -3,7 +3,7 @@
 Last updated: 2026-12-18
 Primary development: ChatGPT
 Independent QA: Claude
-Current main commit: `caca27ebfda79911e08dc1e339e802fd02c364de`
+Latest code merge: `caca27ebfda79911e08dc1e339e802fd02c364de` (PR #10). A later documentation-only commit refreshes this status file.
 
 ## Phase tracker
 
@@ -41,8 +41,8 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 
 - PR #10 Vercel preview build reached READY for commit `210045c3a5b2c9004297ed5a86697b346c073c8a`.
 - Preview compiled successfully, TypeScript check passed and 20/20 static pages generated.
-- GitHub Actions CI for merge commit `caca27e` is running: dependency audit completed; type check passed; production build step was still running at last check.
-- Production Vercel deployment for merge commit `caca27e` was still BUILDING at last check; verify READY before considering deployment complete.
+- GitHub Actions CI for merge commit `caca27e` passed: dependency audit, install, TypeScript check and production build all completed successfully.
+- Production Vercel deployment for merge commit `caca27e` reached READY and is aliased to `veriscope-nu.vercel.app`.
 - Supabase project `pfnkkzgpcjuscrmabtft` is ACTIVE_HEALTHY.
 - Four migrations are applied: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
 - RLS policies were inspected for profiles, audit runs, documents, findings, rules and private storage. They scope access to `auth.uid()`.
