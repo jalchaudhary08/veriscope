@@ -3,62 +3,69 @@
 Last updated: 2026-12-18
 Primary development: ChatGPT
 Independent QA: Claude
-Current checkpoint: Phase 0 merged; post-merge production deployment verification in progress
+Current main commit: `caca27ebfda79911e08dc1e339e802fd02c364de`
 
-## Roadmap
+## Phase tracker
 
-| Phase | Scope | Status |
-|---|---|---|
-| 0 | Repository foundation, CI, migration history reconciliation | Merged to main in PR #9; GitHub Actions CI passed. Post-merge Vercel production deployment is still being verified. |
-| 1 | Authentication and security | Partial: email/password auth is on main. Google OAuth code is in PR #8; provider setup and end-to-end sign-in are unverified. |
-| 2 | Dashboard and workspace | Implemented on main: dashboard, workspace, audit history/detail and settings foundation. Production READY had been observed before the Phase 0 merge; feature-level E2E remains incomplete. |
-| 3 | Secure document upload | Partial: PR #7 is open and unmerged. Secure authenticated upload and storage ownership code exists; current API upload is small-file only and not resumable. |
-| 4 | Electricity and solar bill audit engine | Partial: deterministic/rule-based extraction of embedded PDF text in PR #7. No OCR or AI provider is configured. |
-| 5 | Document comparison, custom rules, history and reports | Partial: comparison/custom-rule APIs and history/detail foundation exist in PR #7/main; downloadable reports are not implemented. |
-| 6 | OCR and AI-assisted analysis | Not started. |
-| 7 | Billing and subscriptions | Not started. |
-| 8 | Sentry, monitoring and production security hardening | Not started in app code; leaked-password protection was previously flagged for review in Supabase Auth. |
-| 9 | Automated tests, end-to-end QA, performance and launch | Not started as a complete suite. |
+Percentages below are implementation estimates, not end-to-end test coverage.
 
-## Phase 0 — verified result
+| Phase | Scope | Progress | Status |
+|---|---|---:|---|
+| 0 | Repository foundation and CI | 100% | Complete. PR #9 merged. GitHub CI and production deployment passed. |
+| 1 | Authentication and security | 80% | Email/password auth, Google OAuth code, forgot-password and reset-password flows are merged. Google provider credentials/redirect allowlist and leaked-password protection still require dashboard configuration and verification. |
+| 2 | Dashboard, workspace and account data | 90% | Workspace, history/detail pages, real saved-audit list and saved custom-rule manager are merged. Authenticated multi-user E2E and UI checks remain. |
+| 3 | Secure upload and audit backend | 65% | Authenticated PDF API, private storage, ownership-scoped access, deterministic embedded-text extraction, findings, comparison and custom rules are merged. Large resumable upload, OCR, background processing and complete domain-specific validation remain. |
 
-- PR #9 was merged into `main` as commit `5b049d1b01941a9c72dbcc657ad358d2c6ea07dc`.
-- GitHub Actions CI run `50219284736` passed. The install, TypeScript check and production build steps all passed; the informational dependency-audit job also completed successfully.
-- Vercel production deployment for the merge commit was created and was still BUILDING at the last check. Do not mark the production deployment gate complete until Vercel reports READY.
-- Added `.gitignore` for dependencies, build output, environment files, Vercel files and TypeScript build artifacts.
-- Removed tracked generated `tsconfig.tsbuildinfo`.
-- Added active GitHub Actions workflow at `.github/workflows/ci.yml` running `npm ci`, `npx tsc --noEmit`, and `npm run build`.
-- Removed the obsolete source-archive import workflow that had write permissions.
-- Added this project status and verification record.
+## Phase 0 — complete
 
-## Current repository and open PRs
+- PR #9 merged to main.
+- Added `.gitignore`; removed tracked generated TypeScript build output.
+- Added active GitHub Actions CI at `.github/workflows/ci.yml` for `npm ci`, TypeScript and production build.
+- Removed the obsolete ZIP import workflow with write permissions.
+- Project status and roadmap documentation added.
+- Production deployment for main commit `10eef160c8dbfe5a134e791c241eacb41875b8f7` was READY.
 
-- Default branch: `main`; Phase 0 merge commit: `5b049d1`.
-- PR #7: Phase 3 secure audit backend; open and unmerged. Contains authenticated upload/audit APIs, storage ownership controls, embedded-text PDF extraction, deterministic findings, custom rule evaluation and document comparison. Final build and authenticated end-to-end tests remain unverified.
-- PR #8: Google sign-in; open and unmerged. Adds server-side Supabase Google OAuth flow. Requires Google OAuth provider credentials and redirect allowlisting, plus preview and end-to-end verification.
-- PR #7 and #8 must not be merged until their branch relationship, merge conflicts, package/lockfile consistency and CI are checked.
-- Phase 3 hardening migration filename was reconciled on both PR branches to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`; the live database was not modified by that reconciliation.
+## Integrated implementation — PR #10 merged
 
-## Supabase
+PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 
-- Project `pfnkkzgpcjuscrmabtft` was previously observed as `ACTIVE_HEALTHY`.
-- Previously observed applied migrations: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
-- Prior inspection found RLS enabled on user/audit tables and storage ownership policies.
-- Leaked-password protection was previously flagged as disabled; verify and enable it in Supabase Auth settings.
+- Integrated authenticated audit endpoints, private PDF storage metadata, per-user access controls, embedded-text PDF extraction, deterministic findings and document comparison.
+- Added custom audit rule CRUD APIs and a workspace rule manager.
+- Replaced the simulated workspace result panel with actual saved audit records and report links.
+- Added Google OAuth code, forgot-password and reset-password flows.
+- Auth callback allows only safe workspace paths and the exact password-reset destination.
+- Kept package.json aligned with the existing package-lock rather than carrying the stale dependency mismatch from old PR #7/#8.
+- Old PR #7 and #8 were closed as superseded by PR #10.
 
-## Known product limitations
+## Verification
 
-- PR #7 extracts embedded PDF text only; scanned PDFs need OCR.
-- No AI provider is configured; findings are deterministic/rule-based and are not AI-verified.
-- Existing upload route sends file data through a Next.js API request and is not suitable for 400–500 MB files.
-- Resumable direct-to-storage uploads and background processing are not implemented.
-- Billing/subscriptions, downloadable reports, Sentry SDK and a full automated E2E suite are not implemented.
+- PR #10 Vercel preview build reached READY for commit `210045c3a5b2c9004297ed5a86697b346c073c8a`.
+- Preview compiled successfully, TypeScript check passed and 20/20 static pages generated.
+- GitHub Actions CI for merge commit `caca27e` is running: dependency audit completed; type check passed; production build step was still running at last check.
+- Production Vercel deployment for merge commit `caca27e` was still BUILDING at last check; verify READY before considering deployment complete.
+- Supabase project `pfnkkzgpcjuscrmabtft` is ACTIVE_HEALTHY.
+- Four migrations are applied: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
+- RLS policies were inspected for profiles, audit runs, documents, findings, rules and private storage. They scope access to `auth.uid()`.
+- Private storage bucket `veriscope-private-documents` is non-public and PDF-only.
+- Supabase security advisor warning remains: leaked-password protection is disabled.
 
-## Next actions
+## Known limitations — do not describe as complete
 
-1. Confirm the post-merge Vercel deployment for commit `5b049d1` reaches READY; inspect build logs if it fails.
-2. Verify the production alias serves the new deployment.
-3. Review and repair PR #7 package/lockfile consistency and branch mergeability; run CI and authenticated upload tests before merging.
-4. Review PR #8's branch relationship and OAuth provider configuration; verify end-to-end sign-in before merging.
-5. Continue with the unfinished Phase 1 security checks and Phase 3 upload/audit verification without recreating already-merged Phase 1/2 work.
-6. Claude remains independent QA/security reviewer; ChatGPT owns primary feature development.
+- Current upload endpoint sends files through a Vercel function request and is capped at 4 MB. It is not suitable for 400–500 MB PDFs.
+- Resumable direct-to-storage uploads and background document processing are not implemented.
+- PDF extraction reads embedded text only. Scanned PDFs require OCR, which is not configured.
+- Findings use deterministic rules; no external AI provider is configured. Results are not AI-verified.
+- Electricity/solar audit logic is a foundation, not yet a comprehensive tariff, billing-cycle or solar-performance validator.
+- Downloadable PDF/CSV reports, billing/subscriptions, Sentry integration and full automated E2E tests are not implemented.
+- Google OAuth will not work until Google is enabled as a Supabase Auth provider and Google Cloud client credentials/redirect URLs are configured.
+- Password recovery needs the production callback URL in Supabase Auth's redirect allowlist.
+
+## Remaining actions
+
+1. Verify the production deployment for commit `caca27e` reaches READY and GitHub Actions CI completes successfully.
+2. In Supabase Auth, enable leaked-password protection.
+3. Enable Google provider and configure Google OAuth client credentials and callback/redirect allowlist.
+4. Add the production password-reset callback URL to Supabase Auth redirect URLs.
+5. Run authenticated E2E tests with a real test account and safe sample PDFs; test cross-user access isolation.
+6. Implement resumable direct-to-storage upload plus background processing before accepting large PDFs.
+7. Add OCR, stronger electricity/solar-specific checks, downloadable reports, monitoring and billing before launch.
