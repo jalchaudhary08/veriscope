@@ -11,15 +11,17 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const {data:run,error:runError}=await s.from("audit_runs").select("id,audit_type,status").eq("id",id).eq("user_id",user.id).single();
  if(runError||!run)return fail("Audit not found.",404);
- if(run.status==="completed")return fail("This audit has already been processed.",409);
+ const auditRun=run as unknown as {id:string;audit_type:string;status:string};
+ if(auditRun.status==="completed")return fail("This audit has already been processed.",409);
  const {data:documents,error:docsError}=await s.from("audit_documents").select("id,document_role,original_filename,storage_path,file_size_bytes,processing_status").eq("audit_id",id).eq("user_id",user.id).order("created_at",{ascending:true});
- if(docsError||!documents?.length||documents.length>2)return fail("Uploaded documents not found.",400);
- if(documents.some(d=>d.processing_status==="processing"))return fail("This audit is already being processed.",409);
+ const documentRows=(documents??[]) as unknown as Array<{id:string;document_role:string;original_filename:string;storage_path:string|null;file_size_bytes:number|null;processing_status:string}>;
+ if(docsError||!documentRows.length||documentRows.length>2)return fail("Uploaded documents not found.",400);
+ if(documentRows.some(d=>d.processing_status==="processing"))return fail("This audit is already being processed.",409);
  await s.from("audit_documents").update({processing_status:"processing",processing_error:null} as never).eq("audit_id",id).eq("user_id",user.id);
- if(documents.some(d=>!d.storage_path||!d.file_size_bytes||d.file_size_bytes>MAX_PDF_BYTES))return fail("Invalid document metadata.",400);
+ if(documentRows.some(d=>!d.storage_path||!d.file_size_bytes||d.file_size_bytes>MAX_PDF_BYTES))return fail("Invalid document metadata.",400);
  const docs:Array<{id:string;role:string;fields:Record<string,string>;pages:number}>=[];
  try{
-  for(const d of documents){
+  for(const d of documentRows){
    const {data:file,error:downloadError}=await s.storage.from(bucket).download(d.storage_path);
    if(downloadError||!file)throw new Error("A document could not be retrieved from private storage.");
    if(file.size!==d.file_size_bytes||file.size>MAX_PDF_BYTES)throw new Error("Uploaded file size does not match its secure upload record.");
@@ -30,7 +32,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
    if(updateError)throw new Error("Could not save extracted document data.");
    docs.push({id:d.id,role:d.document_role,fields,pages:parsed.pages});
   }
-  const {data:rules}=run.audit_type==="custom"?await s.from("audit_rules").select("id,name,field_key,operator,expected_value,severity").eq("user_id",user.id).eq("enabled",true):{data:[]};
+  const {data:rules}=auditRun.audit_type==="custom"?await s.from("audit_rules").select("id,name,field_key,operator,expected_value,severity").eq("user_id",user.id).eq("enabled",true):{data:[]};
   const findings=runAudit(docs[0].fields,(rules??[]) as never);
   const comparison=docs.length===2?compareDocuments(docs[0].fields,docs[1].fields):null;
   if(comparison)for(const x of comparison.filter(v=>!v.match))findings.push({category:"document_mismatch",severity:"high",title:"Mismatch: "+x.field,description:"Documents contain different or missing values for "+x.field+".",evidence:{primary:x.primary,comparison:x.comparison}});
