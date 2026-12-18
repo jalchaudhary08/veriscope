@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileSearch, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Download, FileSearch, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -73,6 +73,7 @@ export default async function AuditDetailPage({ params }: { params: Promise<{ id
             <Badge variant={audit.status === "completed" ? "sage" : audit.status === "failed" ? "crimson" : "default"}>{audit.status}</Badge>
             {isSample && <Badge variant="default">Sample data</Badge>}
           </div>
+          <div className="mt-4 flex justify-end"><Link href={"/api/audits/"+encodeURIComponent(id)+"/export"} className="inline-flex items-center gap-2 rounded-lg border border-border-warm bg-cream px-3 py-2 text-sm font-medium text-ink hover:border-accent hover:text-accent"><Download className="h-4 w-4"/> Export CSV</Link></div>
           <h1 className="mt-4 break-words font-serif text-3xl sm:text-4xl">{audit.title}</h1>
           <p className="mt-2 text-sm text-ink-muted">Created {new Date(audit.created_at).toLocaleString()}</p>
           {audit.source_filename && <p className="mt-3 break-words font-mono text-xs text-ink-subtle">Source: {audit.source_filename}</p>}

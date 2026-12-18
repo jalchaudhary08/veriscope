@@ -14,7 +14,7 @@ Percentages below represent implementation completion, not automated end-to-end 
 | 0 | Repository foundation and CI | 100% | Complete. PR #9 merged; CI and production deployment previously passed. |
 | 1 | Frontend verification | 100% | User-approved complete. App routes, responsive layout patterns, navigation, workspace states, global error/404, public upload/rules sign-in gates and accurate Security/Privacy copy are implemented on the Phase 1 hardening branch. Browser/device interaction checks are intentionally tracked separately. |
 | 2 | Database | 100% | Profiles, audit history, findings, documents, custom rules, ownership RLS, private storage bucket policies, constraints, triggers and supporting indexes are implemented. Applied a privilege-hardening migration to remove anon table access, prevent authenticated TRUNCATE/DDL-style table privileges, narrow profile grants and revoke direct client execution of trigger functions. Live grants, RLS policies, indexes, triggers and function permissions were read back and verified. |
-| 3 | Backend | 80% | PR #11 contains signed direct-to-private-storage upload sessions, authenticated processing, CSV export and frontend hardening. PR remains separate and requires its own CI/Vercel/QA gate. 20 MB per PDF is the current cap. |
+| 3 | Backend | 100% | Implementation complete in PR #11: signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing, owner-scoped findings, comparison, custom rules, CSV export, concurrency protection, bounded PDF decompression and incomplete-upload cleanup. Authenticated real-account E2E and cross-user isolation remain in Phase 7. |
 | 4 | AI integration | 10% | Embedded-text extraction and deterministic checks exist. OCR and AI-based verification remain unimplemented. |
 | 5 | Storage and security | 70% | Private PDF-only bucket, ownership RLS, narrowed database grants and signed-upload work are present. Resumable uploads, retention/deletion automation and full security review remain. |
 | 6 | Payments and SaaS system | 5% | Pricing page foundation exists. Checkout, webhooks, entitlements and subscription management remain. |
@@ -49,7 +49,7 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - GitHub Actions CI for merge commit `caca27e` passed: dependency audit, install, TypeScript check and production build all completed successfully.
 - Production Vercel deployment for merge commit `caca27e` reached READY and is aliased to `veriscope-nu.vercel.app`.
 - Supabase project `pfnkkzgpcjuscrmabtft` is ACTIVE_HEALTHY.
-- Five migrations are applied, including `20261218150000_phase_2_database_privilege_hardening`.
+- Five migrations are applied, including `20261218133437_phase_2_database_privilege_hardening`.
 - RLS policies were inspected for profiles, audit runs, documents, findings and rules; owner-scoped policies use `auth.uid()`. Private Storage bucket is non-public, PDF-only and folder-scoped by user ID.\n- Phase 2 database privilege hardening revoked all table privileges from `anon`, removed authenticated `TRUNCATE` / `REFERENCES` / `TRIGGER` privileges, removed profile deletion, and limited trigger-function execution to the trigger mechanism. Read-back verification confirmed no `anon` table grants and no direct `anon` / `authenticated` execute on either public trigger function. Added user/audit and user/created indexes for documents and rules.
 - Private storage bucket `veriscope-private-documents` is non-public and PDF-only.
 - Supabase security advisor still reports leaked-password protection disabled. This is an Auth dashboard configuration item, not a database-schema task; it remains a pre-launch security action.
@@ -74,3 +74,11 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 5. Run authenticated E2E tests with a real test account and safe sample PDFs; test cross-user access isolation.
 6. Implement resumable direct-to-storage upload plus background processing before accepting large PDFs.
 7. Add OCR, stronger electricity/solar-specific checks, downloadable reports, monitoring and billing before launch.
+
+
+## Phase 3 — backend hardening (PR #11)
+
+- Signed direct-to-private-storage uploads, authenticated processing, owner-scoped findings, comparison, custom rules and CSV export.
+- Added bounded PDF decompression, fail-closed rate-limit behavior, explicit custom-rule lookup failures and cleanup of incomplete queued uploads.
+- Current maximum is 20 MB per PDF. Resumable/TUS uploads, background processing, OCR and AI-verified findings are not implemented.
+- Authenticated real-account upload/retry/comparison and cross-user isolation tests remain in Phase 7.
