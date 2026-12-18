@@ -12,11 +12,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { UploadPreviewSection } from "@/components/sections/UploadPreviewSection";
 import { CustomInstructionSection } from "@/components/sections/CustomInstructionSection";
-import { AuditDashboardSection } from "@/components/sections/AuditDashboardSection";
-import { DiscrepancyReportSection } from "@/components/sections/DiscrepancyReportSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AUDIT_MODES, type AuditModeId } from "@/data/sampleAudits";
+import { type AuditModeId } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
 
 const AUDIT_MODE_ORDER: AuditModeId[] = ["electricity", "solar", "comparison", "custom"];
@@ -35,9 +33,7 @@ const navItems = [
 export default function WorkspaceClient({ email, fullName, userId, initialHistory }: Props) {
   const router = useRouter();
   const [selectedMode, setSelectedMode] = useState<AuditModeId>("electricity");
-  const [lastRunTimestamp, setLastRunTimestamp] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState("overview");
-  const mode = AUDIT_MODES[selectedMode];
 
   const stats = useMemo(() => ({
     total: initialHistory.length,
@@ -47,9 +43,6 @@ export default function WorkspaceClient({ email, fullName, userId, initialHistor
   }), [initialHistory]);
 
   const handleAuditCompleted = () => {
-    setLastRunTimestamp(new Date().toLocaleTimeString("en-US", {
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-    }));
     router.refresh();
     document.getElementById("audit-vault")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -99,7 +92,7 @@ export default function WorkspaceClient({ email, fullName, userId, initialHistor
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="accent" className="gap-1.5"><FlaskConical className="h-3 w-3" /> SECURE WORKSPACE</Badge>
-                    <Badge variant="default">Audit engine: sample mode</Badge>
+                    <Badge variant="default">Live rule-based PDF engine</Badge>
                   </div>
                   <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-accent">Your workspace</p>
                   <h1 className="mt-2 font-serif text-3xl tracking-tight text-ink sm:text-4xl">Audit command center</h1>
@@ -153,10 +146,36 @@ export default function WorkspaceClient({ email, fullName, userId, initialHistor
               </div>
             </section>
 
-            <section id="audit-results" className="scroll-mt-28">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">02 / REVIEW</p><h2 className="mt-1 font-serif text-2xl text-ink">Audit results</h2></div><Badge variant="default">{lastRunTimestamp ? `Last sample run · ${lastRunTimestamp}` : "Illustrative sample output"}</Badge></div>
-              <AuditDashboardSection selectedMode={selectedMode} lastRunTimestamp={lastRunTimestamp} />
-              <DiscrepancyReportSection checkpoints={mode.checkpoints} packetLabel={`${mode.heroFilename} — ${mode.checkpoints.length} SAMPLE CHECKPOINTS`} />
+            <section id="audit-results" className="scroll-mt-28 rounded-2xl border border-border-warm bg-[#FBFAF7] p-5 sm:p-7">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">02 / REVIEW</p>
+                  <h2 className="mt-2 font-serif text-2xl text-ink sm:text-3xl">Real audit results</h2>
+                  <p className="mt-1 text-sm text-ink-muted">Open a saved run to inspect extracted fields, evidence and discrepancies.</p>
+                </div>
+                <Badge variant="default">Saved account records</Badge>
+              </div>
+              {initialHistory.length === 0 ? (
+                <div className="mt-5 rounded-xl border border-dashed border-border-warm bg-cream p-7 text-center">
+                  <p className="font-serif text-xl text-ink">Your audit results will appear here</p>
+                  <p className="mt-1 text-sm text-ink-muted">Upload a PDF and run an audit to create your first real result.</p>
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                  {initialHistory.slice(0, 4).map((run) => (
+                    <Link key={run.id} href={`/workspace/audits/${run.id}`} className="rounded-xl border border-border-warm bg-cream p-4 transition hover:border-accent">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge variant="accent">{run.audit_type}</Badge>
+                        <Badge variant={run.status === "completed" ? "sage" : run.status === "failed" ? "crimson" : "default"}>{run.status}</Badge>
+                      </div>
+                      <h3 className="mt-3 font-semibold text-ink">{run.title}</h3>
+                      <p className="mt-1 text-xs text-ink-subtle">{new Date(run.created_at).toLocaleString()}</p>
+                      <p className="mt-3 text-xs text-accent">Open saved report <ArrowUpRight className="inline h-3 w-3" /></p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+              <p className="mt-4 text-[11px] leading-relaxed text-ink-subtle">The current engine checks embedded PDF text with deterministic rules. It does not yet perform OCR or AI verification. Review findings against the original document before making financial decisions.</p>
             </section>
 
             <section id="audit-history" className="scroll-mt-28 rounded-2xl border border-border-warm bg-[#FBFAF7] p-5 sm:p-7">
