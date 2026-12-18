@@ -23,28 +23,28 @@ export const metadata: Metadata = {
 
 const PHASE1_FACTS = [
   {
-    icon: ServerOff,
-    title: "No backend upload in Phase 1",
-    detail:
-      "The current Phase 1 release runs entirely in your browser using static sample fixtures. No customer PDFs are transmitted to external servers.",
-  },
-  {
-    icon: FlaskConical,
-    title: "Simulated outputs clearly labeled",
-    detail:
-      "Every discrepancy table, page citation, and variance total is pre-seeded sample data designed to demonstrate the UI and workflow.",
-  },
-  {
     icon: Lock,
-    title: "Planned encryption & retention",
+    title: "Authenticated workspace",
     detail:
-      "Production encryption at rest, TLS in transit, and configurable auto-deletion windows will be documented once backend storage is deployed and verified.",
+      "Real PDF upload is available only after sign-in from the workspace. Public product pages show illustrative sample results and do not start uploads.",
+  },
+  {
+    icon: Database,
+    title: "Private document storage",
+    detail:
+      "The current upload flow uses a non-public Supabase Storage bucket with PDF-only restrictions and a 20 MB per-file limit. Access is scoped to the signed-in account.",
+  },
+  {
+    icon: FileCheck2,
+    title: "File checks and processing",
+    detail:
+      "The processing route checks stored file metadata and the PDF signature before extracting embedded text. Scanned-document OCR is not configured.",
   },
   {
     icon: EyeOff,
-    title: "Planned zero-training boundary",
+    title: "Known limitations",
     detail:
-      "We do not claim active zero-training or compliance certifications prior to production API integration and formal verification.",
+      "Findings currently use deterministic rules, not AI verification. Resumable large-file uploads, background jobs, retention automation and formal security certification are not claimed as complete.",
   },
 ];
 
