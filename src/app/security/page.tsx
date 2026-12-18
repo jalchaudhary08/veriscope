@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  EyeOff,
-  FlaskConical,
-  Lock,
-  ServerOff,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, EyeOff, FileCheck2, Lock, ShieldCheck, Database } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SecuritySection } from "@/components/sections/SecuritySection";
