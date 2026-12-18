@@ -22,6 +22,7 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [aiConsent, setAiConsent] = useState(false);
   const comparison = selectedMode === "comparison";
 
   function choose(list: FileList | null) {
@@ -83,6 +84,8 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
       processingStarted = true;
       const response = await fetch("/api/audits/" + encodeURIComponent(session.audit_id) + "/process", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ai_consent: aiConsent }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Audit could not be completed.");
@@ -156,6 +159,10 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
           ))}
         </div>
       )}
+      <label className="mt-4 flex items-start gap-3 text-xs leading-relaxed text-ink-muted">
+        <input type="checkbox" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} className="mt-0.5 accent-current" />
+        <span><strong className="text-ink">Optional AI review:</strong> I agree that extracted document text and detected fields may be sent to Google Gemini for an evidence-based review. Do not enable this for documents you are not authorized to share with the provider. Leave unchecked for deterministic checks only.</span>
+      </label>
       {error && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{error}</p>}
       {message && <p role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-xs text-green-800">{message}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border-warm pt-4">
@@ -170,7 +177,7 @@ export function UploadPreviewSection({ selectedMode, onAuditCompleted, userId }:
         </div>
       </div>
       <p className="mt-4 text-[11px] leading-relaxed text-ink-subtle">
-        Files upload directly to private Supabase Storage. Each PDF is limited to 20 MB. Scanned PDFs need OCR; results are rule-based and are not an AI-verified financial determination.
+        Files upload directly to private Supabase Storage. Each PDF is limited to 20 MB. Scanned PDFs need OCR. AI review is optional and only runs when explicitly selected and configured; all findings require human verification.
       </p>
     </section>
   );
