@@ -41,7 +41,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Could not load upload records." }, { status: 500 });
   }
 
-  const paths = (documents ?? []).map((document) => document.storage_path).filter(Boolean);
+  const documentRows = (documents ?? []) as unknown as Array<{ storage_path: string }>;
+  const paths = documentRows.map((document) => document.storage_path).filter(Boolean);
   if (paths.length) {
     const { error: storageError } = await supabase.storage.from(bucket).remove(paths);
     if (storageError) {
