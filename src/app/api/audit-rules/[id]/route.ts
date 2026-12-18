@@ -16,7 +16,8 @@ export async function PATCH(req:Request,{params}:Context){
  const patch=body as Record<string,unknown>;
  const allowed=["name","field_key","operator","expected_value","severity","enabled"];
  if(Object.keys(patch).length===0||Object.keys(patch).some(k=>!allowed.includes(k)))return NextResponse.json({error:"Unsupported or empty rule update."},{status:400});
- const merged={...current,...patch};
+ const currentRow = current as unknown as Record<string, unknown>;
+ const merged={...currentRow,...patch};
  if(typeof merged.enabled!=="boolean"||!validateRule(merged as Record<string,unknown>))return NextResponse.json({error:"Invalid rule payload."},{status:400});
  const update:Record<string,unknown>={};
  for(const key of allowed)if(Object.prototype.hasOwnProperty.call(patch,key))update[key]=patch[key];
