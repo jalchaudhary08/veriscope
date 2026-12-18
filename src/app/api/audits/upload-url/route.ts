@@ -14,7 +14,8 @@ export async function POST(req:Request){
  if(!Array.isArray(input.files)||input.files.length<1||input.files.length>2||(kind==="comparison"&&input.files.length!==2)||(kind!=="comparison"&&input.files.length!==1))return fail("Upload one PDF, or exactly two for comparison.",400);
  const files:Array<{name:string;size:number}>=[];
  for(const item of input.files){if(!item||typeof item!=="object")return fail("Invalid file metadata.",400);const f=item as {name?:unknown;size?:unknown};if(typeof f.name!=="string"||typeof f.size!=="number"||!Number.isSafeInteger(f.size)||f.size<1||f.size>MAX_PDF_BYTES||!f.name.toLowerCase().endsWith(".pdf"))return fail("Each PDF must be between 1 byte and 20 MB.",400);files.push({name:safeFilename(f.name),size:f.size});}
- const {count}=await s.from("audit_runs").select("id",{count:"exact",head:true}).eq("user_id",user.id).gte("created_at",new Date(Date.now()-3600000).toISOString());
+ const {count,error:limitError}=await s.from("audit_runs").select("id",{count:"exact",head:true}).eq("user_id",user.id).gte("created_at",new Date(Date.now()-3600000).toISOString());
+ if(limitError)return fail("Could not verify the hourly upload limit. Please retry.",503);
  if((count??0)>=10)return fail("Hourly audit limit reached.",429);
  const title=String(input.title??"Document audit").trim().slice(0,120)||"Document audit";
  const {data:run,error:runError}=await s.from("audit_runs").insert({user_id:user.id,audit_type:kind,title,source_filename:files.map(f=>f.name).join(", "),status:"queued",summary:{sample:false,document_count:files.length}} as never).select("id").single();
