@@ -10,8 +10,9 @@ function readField(formData: FormData, name: string) {
 
 function getSiteUrl() {
   const deploymentHost =
-    process.env.VERCEL_URL ??
-    process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+      : process.env.VERCEL_URL;
   return (
     process.env.NEXT_PUBLIC_SITE_URL ??
     (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
