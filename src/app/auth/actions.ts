@@ -76,3 +76,31 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+
+export async function requestPasswordReset(formData: FormData) {
+  const email = readField(formData, "email");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect("/forgot-password?error=validation");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
+  });
+  if (error) redirect("/forgot-password?error=request");
+  redirect("/forgot-password?success=sent");
+}
+
+export async function updatePassword(formData: FormData) {
+  const password = readField(formData, "password");
+  const confirmation = readField(formData, "confirmPassword");
+  if (password.length < 8 || password !== confirmation) {
+    redirect("/reset-password?error=validation");
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?error=callback");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect("/reset-password?error=update");
+  redirect("/login?success=password-reset");
+}
