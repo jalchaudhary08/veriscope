@@ -12,19 +12,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   }
 
   const { id } = await params;
-  const { data: audit, error } = await supabase
+
+  // Atomically reserve cancellation so processing cannot start while files are removed.
+  const { data: claimed, error: claimError } = await supabase
     .from("audit_runs")
-    .select("id,status")
+    .update({ status: "processing" } as never)
     .eq("id", id)
     .eq("user_id", user.id)
+    .eq("status", "queued")
+    .select("id")
     .maybeSingle();
 
-  if (error || !audit) {
-    return NextResponse.json({ error: "Audit not found." }, { status: 404 });
-  }
-  const auditRecord = audit as unknown as { status: string };
-  if (auditRecord.status !== "queued") {
-    return NextResponse.json({ error: "Only an unprocessed upload can be cancelled." }, { status: 409 });
+  if (claimError || !claimed) {
+    return NextResponse.json(
+      { error: "Upload is not cancellable; it may already be processing or complete." },
+      { status: 409 },
+    );
   }
 
   const { data: documents, error: documentsError } = await supabase
@@ -34,6 +37,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .eq("user_id", user.id);
 
   if (documentsError) {
+    await supabase.from("audit_runs").update({ status: "queued" } as never).eq("id", id).eq("user_id", user.id);
     return NextResponse.json({ error: "Could not load upload records." }, { status: 500 });
   }
 
@@ -41,6 +45,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (paths.length) {
     const { error: storageError } = await supabase.storage.from(bucket).remove(paths);
     if (storageError) {
+      await supabase.from("audit_runs").update({ status: "queued" } as never).eq("id", id).eq("user_id", user.id);
       return NextResponse.json({ error: "Could not clean up the incomplete upload. Please retry." }, { status: 500 });
     }
   }
@@ -50,12 +55,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .delete()
     .eq("id", id)
     .eq("user_id", user.id)
-    .eq("status", "queued")
+    .eq("status", "processing")
     .select("id")
     .maybeSingle();
 
   if (deleteError || !deleted) {
-    return NextResponse.json({ error: "Upload changed state before cleanup; refresh the workspace." }, { status: 409 });
+    return NextResponse.json({ error: "Cleanup could not be finalized; refresh the workspace." }, { status: 500 });
   }
 
   return NextResponse.json({ cancelled: true });
