@@ -3,7 +3,7 @@ import {createClient} from "@/lib/supabase/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 type Row={record_type:string;field:string;value:unknown;severity?:string;description?:string;evidence?:unknown};
-function cell(value:unknown){const raw=value==null?"":typeof value==="string"?value:JSON.stringify(value);const safe=["=","+","-","@","\t","\r"].includes(raw[0])?"'"+raw:raw;return '"' + safe.replace(/"/g,'""') + '"' ;}
+function cell(value:unknown){const raw=value==null?"":typeof value==="string"?value:JSON.stringify(value);const firstMeaningful=raw.replace(/^[\u0000-\u0020]+/,"")[0];const safe=["=","+","-","@"].includes(firstMeaningful)?"'"+raw:raw;return '"' + safe.replace(/"/g,'""') + '"' ;}
 function makeCsv(rows:Row[]){const headers=["Record type","Field","Value","Severity","Description","Evidence"];return "\uFEFF"+[headers,...rows.map(r=>[r.record_type,r.field,r.value,r.severity??"",r.description??"",r.evidence??""])].map(row=>row.map(cell).join(",")).join("\r\n");}
 export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){
  const supabase=await createClient();const {data:{user},error:authError}=await supabase.auth.getUser();
