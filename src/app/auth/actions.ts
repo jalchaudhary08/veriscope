@@ -8,6 +8,31 @@ function readField(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function getSiteUrl() {
+  const deploymentHost =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+      : process.env.VERCEL_URL;
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
+  ).replace(/\/$/, "");
+}
+
+export async function signInWithGoogle() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${getSiteUrl()}/auth/callback?next=/workspace`,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
+}
+
 export async function signIn(formData: FormData) {
   const email = readField(formData, "email");
   const password = readField(formData, "password");
@@ -31,13 +56,7 @@ export async function signUp(formData: FormData) {
   }
 
   const supabase = await createClient();
-  const deploymentHost =
-    process.env.VERCEL_URL ??
-    process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
-  ).replace(/\/$/, "");
+  const siteUrl = getSiteUrl();
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -57,4 +76,32 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+
+export async function requestPasswordReset(formData: FormData) {
+  const email = readField(formData, "email");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect("/forgot-password?error=validation");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
+  });
+  if (error) redirect("/forgot-password?error=request");
+  redirect("/forgot-password?success=sent");
+}
+
+export async function updatePassword(formData: FormData) {
+  const password = readField(formData, "password");
+  const confirmation = readField(formData, "confirmPassword");
+  if (password.length < 8 || password !== confirmation) {
+    redirect("/reset-password?error=validation");
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?error=callback");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect("/reset-password?error=update");
+  redirect("/login?success=password-reset");
 }
