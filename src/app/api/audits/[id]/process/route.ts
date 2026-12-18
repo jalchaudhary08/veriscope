@@ -23,6 +23,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
   const {error:markError}=await s.from("audit_documents").update({processing_status:"processing",processing_error:null} as never).eq("audit_id",id).eq("user_id",user.id);
   if(markError)throw new Error("Could not mark documents for processing.");
   for(const d of documentRows){
+   if(!d.storage_path||!d.file_size_bytes||d.file_size_bytes>MAX_PDF_BYTES)throw new Error("Invalid document metadata.");
    const {data:file,error:downloadError}=await s.storage.from(bucket).download(d.storage_path);
    if(downloadError||!file)throw new Error("A document could not be retrieved from private storage.");
    if(file.size!==d.file_size_bytes||file.size>MAX_PDF_BYTES)throw new Error("Uploaded file size does not match its secure upload record.");
