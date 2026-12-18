@@ -16,7 +16,6 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { UploadPreviewSection } from "@/components/sections/UploadPreviewSection";
-import { CustomInstructionSection } from "@/components/sections/CustomInstructionSection";
 import { AuditDashboardSection } from "@/components/sections/AuditDashboardSection";
 import { DiscrepancyReportSection } from "@/components/sections/DiscrepancyReportSection";
 import { CtaSection } from "@/components/sections/CtaSection";
@@ -230,7 +229,15 @@ export function AuditProductPageView({ modeId }: AuditProductPageViewProps) {
                 selectedMode={modeId}
                 onAuditCompleted={handleAuditCompleted}
               />
-              <CustomInstructionSection selectedMode={modeId} />
+              <section className="rounded-2xl border border-border-warm bg-cream-elevated p-6 sm:p-7">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">CUSTOM VERIFICATION RULES</p>
+                <h3 className="mt-1 font-serif text-2xl text-ink">Configure your own checks</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted">Save, enable and manage account-specific audit rules from the authenticated workspace. The public product preview does not request private account data.</p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Button asChild><Link href="/login?next=%2Fworkspace">Sign in to manage rules</Link></Button>
+                  <Button asChild variant="outline"><Link href="/signup">Create account</Link></Button>
+                </div>
+              </section>
             </div>
           </div>
         </section>
