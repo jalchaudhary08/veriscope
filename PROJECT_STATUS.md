@@ -14,7 +14,12 @@ Percentages below are implementation estimates, not end-to-end test coverage.
 | 0 | Repository foundation and CI | 100% | Complete. PR #9 merged. GitHub CI and production deployment passed. |
 | 1 | Authentication and security | 80% | Email/password auth, Google OAuth code, forgot-password and reset-password flows are merged. Google provider credentials/redirect allowlist and leaked-password protection still require dashboard configuration and verification. |
 | 2 | Dashboard, workspace and account data | 90% | Workspace, history/detail pages, real saved-audit list and saved custom-rule manager are merged. Authenticated multi-user E2E and UI checks remain. |
-| 3 | Secure upload and audit backend | 80% | PR #11 adds signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing and concurrency protection. CI and Vercel passed at commit `b525b3e`; CSV export added afterward and needs a fresh build. Manual authenticated upload and cross-user tests remain. |\n| 4 | OCR and audit accuracy | 10% | Embedded-text extraction exists. OCR and utility-specific tariff/solar validation remain unimplemented. |\n| 5 | Customer reports | 25% | Audit detail view and owner-scoped CSV export are implemented on PR #11. PDF report, email delivery and report-sharing controls remain. |\n| 6 | Billing and subscriptions | 0% | Pricing page exists; payment checkout, webhook reconciliation, entitlements and customer billing portal are not implemented. |\n| 7 | Monitoring and quality | 15% | CI typecheck/build and dependency audit exist. Sentry, automated unit/integration/E2E coverage and alerting remain. |\n| 8 | Production launch readiness | 0% | Requires all provider configuration, manual E2E, security review, performance checks and operational runbooks.
+| 3 | Secure upload and audit backend | 80% | PR #11 adds signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing and concurrency protection. CI and Vercel passed at commit `b525b3e`; CSV export added afterward and needs a fresh build. Manual authenticated upload and cross-user tests remain. |
+| 4 | OCR and audit accuracy | 10% | Embedded-text extraction exists. OCR and utility-specific tariff/solar validation remain unimplemented. |
+| 5 | Customer reports | 25% | Audit detail view and owner-scoped CSV export are implemented on PR #11. PDF report, email delivery and report-sharing controls remain. |
+| 6 | Billing and subscriptions | 0% | Pricing page exists; payment checkout, webhook reconciliation, entitlements and customer billing portal are not implemented. |
+| 7 | Monitoring and quality | 15% | CI typecheck/build and dependency audit exist. Sentry, automated unit/integration/E2E coverage and alerting remain. |
+| 8 | Production launch readiness | 0% | Requires all provider configuration, manual E2E, security review, performance checks and operational runbooks.
 
 ## Phase 0 — complete
 
@@ -55,7 +60,9 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - Browser uploads PDF bytes directly to the existing private Supabase Storage bucket, avoiding the Vercel function request-body limit.
 - Added an authenticated processing endpoint that verifies stored size and PDF signature before extracting embedded text and saving findings.
 - Raised the per-PDF application limit from 4 MB to the bucket's existing 20 MB cap.
-- PR #11 is open. CI and Vercel both reached READY for commit `b525b3ed60f190641e6f0cc4c35f6b1981d5e19f` (dependency audit, install, typecheck, production build all passed). A later CSV-export commit has been added and requires fresh CI/Vercel verification. This is not yet in production.\n- Added atomic audit processing claims to reduce duplicate concurrent processing.\n- Added owner-scoped CSV export for audit metadata, summary, extracted document fields, findings and result payload; CSV formula-leading values are escaped.
+- PR #11 is open. CI and Vercel both reached READY for commit `b525b3ed60f190641e6f0cc4c35f6b1981d5e19f` (dependency audit, install, typecheck, production build all passed). A later CSV-export commit has been added and requires fresh CI/Vercel verification. This is not yet in production.
+- Added atomic audit processing claims to reduce duplicate concurrent processing.
+- Added owner-scoped CSV export for audit metadata, summary, extracted document fields, findings and result payload; CSV formula-leading values are escaped.
 
 ## Known limitations — do not describe as complete
 
@@ -76,4 +83,7 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 4. Add the production password-reset callback URL to Supabase Auth redirect URLs.
 5. Run authenticated E2E tests with a real test account and safe sample PDFs; test cross-user access isolation.
 6. Implement resumable direct-to-storage upload plus background processing before accepting large PDFs.
-7. Add resumable/TUS uploads and background processing before accepting large PDFs.\n8. Implement OCR and validated electricity/solar-specific checks.\n9. Add PDF reports, billing/subscriptions, Sentry, and automated E2E coverage.\n10. Complete Google OAuth and leaked-password protection configuration, then run authenticated cross-user tests before launch.
+7. Add resumable/TUS uploads and background processing before accepting large PDFs.
+8. Implement OCR and validated electricity/solar-specific checks.
+9. Add PDF reports, billing/subscriptions, Sentry, and automated E2E coverage.
+10. Complete Google OAuth and leaked-password protection configuration, then run authenticated cross-user tests before launch.
