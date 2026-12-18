@@ -14,7 +14,7 @@ import { UploadPreviewSection } from "@/components/sections/UploadPreviewSection
 import { CustomInstructionSection } from "@/components/sections/CustomInstructionSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { type AuditModeId } from "@/data/sampleAudits";
+import { AUDIT_MODES, type AuditModeId } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
 
 const AUDIT_MODE_ORDER: AuditModeId[] = ["electricity", "solar", "comparison", "custom"];
