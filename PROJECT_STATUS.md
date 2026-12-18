@@ -1,67 +1,68 @@
-# VeriScope — PROJECT_STATUS
+# VeriScope — Project Status
 
-Last updated: 2026-12-18 · Current phase: **Phase 0 (audit + foundation)**
-Legend: **Implemented** = code exists · **Deployed** = running on a Vercel deployment · **Verified** = confirmed by logs/checks/tests. Nothing is marked Verified unless stated.
+Last updated: 2026-12-18
+Primary development: ChatGPT
+Independent QA: Claude
+Current phase: Phase 0 — foundation PR and CI verification
 
 ## Roadmap
 
-| # | Phase | Status |
+| Phase | Scope | Status |
 |---|---|---|
-| 0 | Project audit and foundation | In progress: this PR (see "Phase 0 changes") |
-| 1 | Authentication and security | Partial: email auth on `main`; Google sign-in only in open PR #8 (unverified) |
-| 2 | Dashboard and workspace | Implemented on `main` (commit `16a2f81`) |
-| 3 | Secure large PDF upload system | Partial: PR #7 (open, unmerged), ~4 MB cap, not resumable |
-| 4 | Electricity bill audit engine | Partial: rule-based only (regex text extraction), in PR #7 |
-| 5 | Comparison, history, custom rules, reports | Partial: APIs in PR #7; no report download |
+| 0 | Repository foundation, CI, migration history reconciliation | Implemented on `phase-0-foundation`; PR/CI verification pending |
+| 1 | Authentication and security | Partial: email auth on main; Google OAuth code in PR #8, provider setup and E2E unverified |
+| 2 | Dashboard and workspace | Implemented on main at `16a2f81`; production deployment reports READY |
+| 3 | Secure document upload | Partial: PR #7; API upload currently small-file only, not resumable; large-file architecture not implemented |
+| 4 | Electricity bill audit engine | Partial: deterministic/rule-based embedded PDF text extraction in PR #7; no AI/OCR |
+| 5 | Comparison, custom rules, history, reports | Partial: APIs and history/detail foundation; downloadable reports not implemented |
 | 6 | OCR and AI-assisted analysis | Not started |
 | 7 | Billing and subscriptions | Not started |
-| 8 | Sentry, monitoring, production security | Not started (no Sentry package in code) |
-| 9 | Complete testing, optimization, launch | Not started |
+| 8 | Sentry, monitoring, production security hardening | Not started in app code |
+| 9 | Automated tests, end-to-end QA, performance and launch | Not started |
 
-## Phase 0 changes (branch `phase-0-foundation`, based on `main` `16a2f81`)
+## Current repository state
 
-- Added `.gitignore` (was missing) and untracked generated `tsconfig.tsbuildinfo`.
-- Added CI definition at `docs/ci/ci.yml` (install with `npm ci`, `tsc --noEmit`, `npm run build`, informational `npm audit`). **Not active yet**: the GitHub app lacks the Workflows permission, so it could not be written to `.github/workflows/`. Move it manually (GitHub web: open file, edit, change path to `.github/workflows/ci.yml`).
-- `package.json` and `package-lock.json` checked: root dependency lists match exactly; no mismatch found. (`npm ci` itself has not been run, because CI is not active.)
-- Migration filename reconciled on PR #7 and PR #8 branches (repo-only; live DB untouched): `20261217140000_...` renamed to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`. Blob SHA identical (`e9cbe4f`), so content is byte-identical; it also matches the live `audit_documents` UPDATE policy.
+- Default branch `main` remains at `16a2f81bb148a7b650bf97f768441c211d286dea`.
+- Phase 0 branch: `phase-0-foundation`.
+- Phase 0 branch contains: `.gitignore`, removal of tracked generated `tsconfig.tsbuildinfo`, `PROJECT_STATUS.md`, active GitHub Actions workflow at `.github/workflows/ci.yml`, and removal of the obsolete archive-import workflow.
+- CI workflow runs `npm ci`, `npx tsc --noEmit`, `npm run build`; dependency audit is informational/non-blocking.
+- CI has not yet been verified; it will run when the Phase 0 PR is opened.
+- `package.json` and `package-lock.json` root dependency declarations on main match (including `@supabase/ssr 0.6.1` and `@supabase/supabase-js 2.57.4`). No lockfile mismatch was found.
+- `.gitignore` on Phase 0 branch ignores dependencies, Next build output, environment files, Vercel files and TypeScript build artifacts.
+- Obsolete `.github/workflows/import-veriscope-source.yml` was removed on the Phase 0 branch only; main is untouched.
 
-## Verified repository state
+## Open implementation PRs
 
-- `main` = `16a2f81` (Phase 2). Audit flow on `main` is a sample simulation, not real PDF processing.
-- PR #7 `phase-3-secure-audit-backend` and PR #8 `phase-4-sentry-auth-hardening`: open, not merged. PR #8 contains all PR #7 commits plus 3 Google sign-in commits (stacked). Merge #7 then #8, or #8 alone.
-- Stale open PRs: #1, #3, #4.
-- No tests, no eslint dependency, no typecheck script.
-- Leftover `.github/workflows/import-veriscope-source.yml`: runs on every push to `main` with `contents: write`; extracts `veriscope-phase1-source.zip` if present. The ZIP is not in the repo and `src/` already exists, so it is obsolete. **Still present**: deleting it also needs the Workflows permission. Delete manually in the GitHub web UI.
+- PR #7: Phase 3 secure audit backend; open, unmerged. Latest observed head `a2513f1`; GitHub currently reports mergeable=false. Contains deterministic PDF/audit code; final build and authenticated E2E tests remain unverified.
+- PR #8: Google sign-in; open, unmerged. Latest observed head `27e590c`; GitHub currently reports mergeable=false. It contains PR #7 changes plus Google OAuth changes. Do not merge until branch relationship and conflicts are resolved and CI passes.
+- The Phase 3 hardening migration filename was reconciled on both PR branches to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`. Both branches have identical blob SHA `e9cbe4ffafb68f7b38f10bd8d406e91d89bec3c2`; the live database was not modified.
+
+## Supabase
+
+- Project `pfnkkzgpcjuscrmabtft` is `ACTIVE_HEALTHY`.
+- Applied migrations: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
+- Prior inspection found RLS enabled on the user/audit tables and storage ownership policies.
+- Security advisor warning previously observed: leaked-password protection disabled. Must be reviewed/enabled in Auth settings.
 
 ## Vercel
 
-- Project `veriscope`. Vercel bot comments on PR #7 and #8 report their latest previews as **Ready**.
-- **Build logs not verified**: the Vercel connector returned 403/404 for this project. Previews are "reported Ready", not log-confirmed.
-- Production deployment status: not inspected.
+- Production alias `veriscope-nu.vercel.app` currently resolves to a READY production deployment built from `main` commit `16a2f81`.
+- This confirms deployment state, not feature-level end-to-end correctness.
+- Preview build logs for PR #7/#8 have not been independently confirmed.
 
-## Supabase (`pfnkkzgpcjuscrmabtft`)
+## Known product limitations
 
-- 4 migrations applied (including both Phase 3 ones); live DB is ahead of `main`.
-- RLS verified via `pg_policies` on `profiles`, `audit_runs`, `audit_findings`, `audit_rules`, `audit_documents`, and storage policies for bucket `veriscope-private-documents`.
-- Security advisor: only "Leaked password protection disabled" (enable in Supabase Auth settings).
+- PR #7 currently uses an embedded-text PDF extractor; scanned PDFs need OCR.
+- No AI provider is configured; current findings are deterministic/rule-based, not AI-verified.
+- Existing upload route sends file data through a Next.js API request and is not suitable for 400–500 MB uploads.
+- Resumable direct-to-storage upload and background processing are not implemented.
+- No billing/subscriptions, report download, Sentry SDK, or full automated E2E suite yet.
 
-## Sentry
+## Next actions
 
-- No `@sentry/nextjs` on `main` or PR #8's branch: not implemented in code. No Sentry tool available, so the Sentry project is unverified.
-
-## Known product limits (PR #7)
-
-Regex PDF text extractor (embedded text only), no OCR, no AI, ~4 MB upload through a Next API route (not resumable), no report download, no billing, per-user isolation only (no team workspaces).
-
-## Blockers
-
-1. GitHub app has no **Workflows** permission: cannot add or delete files under `.github/workflows/`.
-2. Vercel connector cannot access project `veriscope` (build logs unreadable).
-3. No Sentry connector.
-4. Claude sandbox has no network: no local `npm ci` / `tsc` / `next build`. Only GitHub Actions or Vercel can verify builds.
-
-## Exact next action
-
-1. Owner: give the GitHub app **Workflows: Read and write** (or add the files manually): move `docs/ci/ci.yml` to `.github/workflows/ci.yml` and delete `import-veriscope-source.yml`.
-2. Confirm the CI check passes on the Phase 0 PR (and check Vercel preview).
-3. Wait for owner approval before merging #7/#8 or touching production. Do not start Phase 1 before that.
+1. Open the Phase 0 PR from `phase-0-foundation` into `main`.
+2. Wait for the new CI workflow; inspect actual Actions logs and fix failures.
+3. Inspect Vercel preview build logs/status for the Phase 0 PR.
+4. Only after Phase 0 CI passes, decide whether to merge Phase 0.
+5. Review PR #7/#8 diffs and resolve mergeability before any merge. Never alter already-applied migrations or production data casually.
+6. Claude acts as independent QA/security reviewer and bug-fix contributor on separate branches; ChatGPT owns primary feature development.
