@@ -13,7 +13,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
  if(runError||!run)return fail("Audit not found.",404);
  if(run.status==="completed")return fail("This audit has already been processed.",409);
  const {data:documents,error:docsError}=await s.from("audit_documents").select("id,document_role,original_filename,storage_path,file_size_bytes").eq("audit_id",id).eq("user_id",user.id).order("created_at",{ascending:true});
- if(docsError||!documents?.length||documents.length>2)return fail("Uploaded documents not found.",400);
+ if(docsError||!documents?.length||documents.length>2)return fail("Uploaded documents not found.",400);\n if(documents.some(d=>d.processing_status==="processing"))return fail("This audit is already being processed.",409);\n await s.from("audit_documents").update({processing_status:"processing",processing_error:null} as never).eq("audit_id",id).eq("user_id",user.id);
  if(documents.some(d=>!d.storage_path||!d.file_size_bytes||d.file_size_bytes>MAX_PDF_BYTES))return fail("Invalid document metadata.",400);
  const docs:Array<{id:string;role:string;fields:Record<string,string>;pages:number}>=[];
  try{
@@ -32,7 +32,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
   const findings=runAudit(docs[0].fields,(rules??[]) as never);
   const comparison=docs.length===2?compareDocuments(docs[0].fields,docs[1].fields):null;
   if(comparison)for(const x of comparison.filter(v=>!v.match))findings.push({category:"document_mismatch",severity:"high",title:"Mismatch: "+x.field,description:"Documents contain different or missing values for "+x.field+".",evidence:{primary:x.primary,comparison:x.comparison}});
-  if(findings.length){const {error}=await s.from("audit_findings").insert(findings.map(x=>({audit_id:id,...x})) as never);if(error)throw new Error("Unable to save findings.");}
+  await s.from("audit_findings").delete().eq("audit_id",id);\n  if(findings.length){const {error}=await s.from("audit_findings").insert(findings.map(x=>({audit_id:id,...x})) as never);if(error)throw new Error("Unable to save findings.");}
   const summary={sample:false,document_count:docs.length,total_pages:docs.reduce((n,x)=>n+x.pages,0),fields_detected:Object.keys(docs[0].fields).length,findings:findings.length,high_severity:findings.filter(x=>["high","critical"].includes(x.severity)).length,comparison};
   const {error:done}=await s.from("audit_runs").update({status:"completed",summary,result:{engine:"embedded-text-regex-v1",limitations:["Scanned PDFs require OCR; OCR is not configured.","External AI verification is not configured."],documents:docs.map(x=>({id:x.id,role:x.role,pages:x.pages,fields:x.fields})),comparison},completed_at:new Date().toISOString(),error_message:null} as never).eq("id",id).eq("user_id",user.id);
   if(done)throw new Error("Could not finalize audit.");
