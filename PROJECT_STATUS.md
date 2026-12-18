@@ -3,66 +3,62 @@
 Last updated: 2026-12-18
 Primary development: ChatGPT
 Independent QA: Claude
-Current phase: Phase 0 — foundation PR and CI verification
+Current checkpoint: Phase 0 merged; post-merge production deployment verification in progress
 
 ## Roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Repository foundation, CI, migration history reconciliation | Implemented on `phase-0-foundation`; PR/CI verification pending |
-| 1 | Authentication and security | Partial: email auth on main; Google OAuth code in PR #8, provider setup and E2E unverified |
-| 2 | Dashboard and workspace | Implemented on main at `16a2f81`; production deployment reports READY |
-| 3 | Secure document upload | Partial: PR #7; API upload currently small-file only, not resumable; large-file architecture not implemented |
-| 4 | Electricity bill audit engine | Partial: deterministic/rule-based embedded PDF text extraction in PR #7; no AI/OCR |
-| 5 | Comparison, custom rules, history, reports | Partial: APIs and history/detail foundation; downloadable reports not implemented |
-| 6 | OCR and AI-assisted analysis | Not started |
-| 7 | Billing and subscriptions | Not started |
-| 8 | Sentry, monitoring, production security hardening | Not started in app code |
-| 9 | Automated tests, end-to-end QA, performance and launch | Not started |
+| 0 | Repository foundation, CI, migration history reconciliation | Merged to main in PR #9; GitHub Actions CI passed. Post-merge Vercel production deployment is still being verified. |
+| 1 | Authentication and security | Partial: email/password auth is on main. Google OAuth code is in PR #8; provider setup and end-to-end sign-in are unverified. |
+| 2 | Dashboard and workspace | Implemented on main: dashboard, workspace, audit history/detail and settings foundation. Production READY had been observed before the Phase 0 merge; feature-level E2E remains incomplete. |
+| 3 | Secure document upload | Partial: PR #7 is open and unmerged. Secure authenticated upload and storage ownership code exists; current API upload is small-file only and not resumable. |
+| 4 | Electricity and solar bill audit engine | Partial: deterministic/rule-based extraction of embedded PDF text in PR #7. No OCR or AI provider is configured. |
+| 5 | Document comparison, custom rules, history and reports | Partial: comparison/custom-rule APIs and history/detail foundation exist in PR #7/main; downloadable reports are not implemented. |
+| 6 | OCR and AI-assisted analysis | Not started. |
+| 7 | Billing and subscriptions | Not started. |
+| 8 | Sentry, monitoring and production security hardening | Not started in app code; leaked-password protection was previously flagged for review in Supabase Auth. |
+| 9 | Automated tests, end-to-end QA, performance and launch | Not started as a complete suite. |
 
-## Current repository state
+## Phase 0 — verified result
 
-- Default branch `main` remains at `16a2f81bb148a7b650bf97f768441c211d286dea`.
-- Phase 0 branch: `phase-0-foundation`.
-- Phase 0 branch contains: `.gitignore`, removal of tracked generated `tsconfig.tsbuildinfo`, `PROJECT_STATUS.md`, active GitHub Actions workflow at `.github/workflows/ci.yml`, and removal of the obsolete archive-import workflow.
-- CI workflow runs `npm ci`, `npx tsc --noEmit`, `npm run build`; dependency audit is informational/non-blocking.
-- CI has not yet been verified; it will run when the Phase 0 PR is opened.
-- `package.json` and `package-lock.json` root dependency declarations on main match (including `@supabase/ssr 0.6.1` and `@supabase/supabase-js 2.57.4`). No lockfile mismatch was found.
-- `.gitignore` on Phase 0 branch ignores dependencies, Next build output, environment files, Vercel files and TypeScript build artifacts.
-- Obsolete `.github/workflows/import-veriscope-source.yml` was removed on the Phase 0 branch only; main is untouched.
+- PR #9 was merged into `main` as commit `5b049d1b01941a9c72dbcc657ad358d2c6ea07dc`.
+- GitHub Actions CI run `50219284736` passed. The install, TypeScript check and production build steps all passed; the informational dependency-audit job also completed successfully.
+- Vercel production deployment for the merge commit was created and was still BUILDING at the last check. Do not mark the production deployment gate complete until Vercel reports READY.
+- Added `.gitignore` for dependencies, build output, environment files, Vercel files and TypeScript build artifacts.
+- Removed tracked generated `tsconfig.tsbuildinfo`.
+- Added active GitHub Actions workflow at `.github/workflows/ci.yml` running `npm ci`, `npx tsc --noEmit`, and `npm run build`.
+- Removed the obsolete source-archive import workflow that had write permissions.
+- Added this project status and verification record.
 
-## Open implementation PRs
+## Current repository and open PRs
 
-- PR #7: Phase 3 secure audit backend; open, unmerged. Latest observed head `a2513f1`; GitHub currently reports mergeable=false. QA found a definite lockfile mismatch: package.json requests `@supabase/ssr 0.12.7` and `@supabase/supabase-js 2.120.1`, while package-lock.json still locks `0.6.1` and `2.57.4`. `npm ci` is expected to fail until lockfile is regenerated. Contains deterministic PDF/audit code; final build and authenticated E2E tests remain unverified.
-- PR #8: Google sign-in; open, unmerged. Latest observed head `27e590c`; GitHub currently reports mergeable=false. It contains PR #7 changes plus Google OAuth changes. Same package.json/package-lock.json mismatch exists. Do not merge until branch relationship and conflicts are resolved and CI passes.
-- The Phase 3 hardening migration filename was reconciled on both PR branches to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`. Both branches have identical blob SHA `e9cbe4ffafb68f7b38f10bd8d406e91d89bec3c2`; the live database was not modified.
+- Default branch: `main`; Phase 0 merge commit: `5b049d1`.
+- PR #7: Phase 3 secure audit backend; open and unmerged. Contains authenticated upload/audit APIs, storage ownership controls, embedded-text PDF extraction, deterministic findings, custom rule evaluation and document comparison. Final build and authenticated end-to-end tests remain unverified.
+- PR #8: Google sign-in; open and unmerged. Adds server-side Supabase Google OAuth flow. Requires Google OAuth provider credentials and redirect allowlisting, plus preview and end-to-end verification.
+- PR #7 and #8 must not be merged until their branch relationship, merge conflicts, package/lockfile consistency and CI are checked.
+- Phase 3 hardening migration filename was reconciled on both PR branches to `20261217085504_phase_3_harden_audit_document_ownership_policy.sql`; the live database was not modified by that reconciliation.
 
 ## Supabase
 
-- Project `pfnkkzgpcjuscrmabtft` is `ACTIVE_HEALTHY`.
-- Applied migrations: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
-- Prior inspection found RLS enabled on the user/audit tables and storage ownership policies.
-- Security advisor warning previously observed: leaked-password protection disabled. Must be reviewed/enabled in Auth settings.
-
-## Vercel
-
-- Production alias `veriscope-nu.vercel.app` currently resolves to a READY production deployment built from `main` commit `16a2f81`.
-- This confirms deployment state, not feature-level end-to-end correctness.
-- Preview build logs for PR #7/#8 have not been independently confirmed.
+- Project `pfnkkzgpcjuscrmabtft` was previously observed as `ACTIVE_HEALTHY`.
+- Previously observed applied migrations: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
+- Prior inspection found RLS enabled on user/audit tables and storage ownership policies.
+- Leaked-password protection was previously flagged as disabled; verify and enable it in Supabase Auth settings.
 
 ## Known product limitations
 
-- PR #7 currently uses an embedded-text PDF extractor; scanned PDFs need OCR.
-- No AI provider is configured; current findings are deterministic/rule-based, not AI-verified.
-- Existing upload route sends file data through a Next.js API request and is not suitable for 400–500 MB uploads.
-- Resumable direct-to-storage upload and background processing are not implemented.
-- No billing/subscriptions, report download, Sentry SDK, or full automated E2E suite yet.
+- PR #7 extracts embedded PDF text only; scanned PDFs need OCR.
+- No AI provider is configured; findings are deterministic/rule-based and are not AI-verified.
+- Existing upload route sends file data through a Next.js API request and is not suitable for 400–500 MB files.
+- Resumable direct-to-storage uploads and background processing are not implemented.
+- Billing/subscriptions, downloadable reports, Sentry SDK and a full automated E2E suite are not implemented.
 
 ## Next actions
 
-1. Phase 0 PR #9 is open from `phase-0-foundation` into `main`; CI run is in progress.
-2. Wait for the new CI workflow; inspect actual Actions logs and fix failures.
-3. Inspect Vercel preview build logs/status for the Phase 0 PR.
-4. Only after Phase 0 CI passes, decide whether to merge Phase 0.
-5. Review PR #7/#8 diffs and resolve mergeability before any merge. Never alter already-applied migrations or production data casually.
-6. Claude acts as independent QA/security reviewer and bug-fix contributor on separate branches; ChatGPT owns primary feature development.
+1. Confirm the post-merge Vercel deployment for commit `5b049d1` reaches READY; inspect build logs if it fails.
+2. Verify the production alias serves the new deployment.
+3. Review and repair PR #7 package/lockfile consistency and branch mergeability; run CI and authenticated upload tests before merging.
+4. Review PR #8's branch relationship and OAuth provider configuration; verify end-to-end sign-in before merging.
+5. Continue with the unfinished Phase 1 security checks and Phase 3 upload/audit verification without recreating already-merged Phase 1/2 work.
+6. Claude remains independent QA/security reviewer; ChatGPT owns primary feature development.
