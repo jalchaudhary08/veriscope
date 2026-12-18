@@ -38,7 +38,8 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}){
    if(updateError)throw new Error("Could not save extracted document data.");
    docs.push({id:d.id,role:d.document_role,fields,pages:parsed.pages});
   }
-  const {data:rules}=auditRun.audit_type==="custom"?await s.from("audit_rules").select("id,name,field_key,operator,expected_value,severity").eq("user_id",user.id).eq("enabled",true):{data:[]};
+  const {data:rules,error:rulesError}=auditRun.audit_type==="custom"?await s.from("audit_rules").select("id,name,field_key,operator,expected_value,severity").eq("user_id",user.id).eq("enabled",true):{data:[],error:null};
+  if(rulesError)throw new Error("Could not load your custom audit rules.");
   const findings=runAudit(docs[0].fields,(rules??[]) as never);
   const comparison=docs.length===2?compareDocuments(docs[0].fields,docs[1].fields):null;
   if(comparison)for(const x of comparison.filter(v=>!v.match))findings.push({category:"document_mismatch",severity:"high",title:"Mismatch: "+x.field,description:"Documents contain different or missing values for "+x.field+".",evidence:{primary:x.primary,comparison:x.comparison}});
