@@ -22,7 +22,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (error || !audit) {
     return NextResponse.json({ error: "Audit not found." }, { status: 404 });
   }
-  if (audit.status !== "queued") {
+  const auditRecord = audit as unknown as { status: string };
+  if (auditRecord.status !== "queued") {
     return NextResponse.json({ error: "Only an unprocessed upload can be cancelled." }, { status: 409 });
   }
 
