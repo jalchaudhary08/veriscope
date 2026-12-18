@@ -8,16 +8,16 @@ const MAX_EXTRACTED_TEXT_CHARS = 500_000;
 
 function unescapePdf(value: string) {
   return value
-    .replace(/\\\\([nrtbf()\\\\])/g, (_, char: string) => ({
-      n: "\\n", r: "\\r", t: "\\t", b: "\\b", f: "\\f",
-      "(": "(", ")": ")", "\\\\": "\\\\",
+    .replace(/\\([nrtbf()\\])/g, (_, char: string) => ({
+      n: "\n", r: "\r", t: "\t", b: "\b", f: "\f",
+      "(": "(", ")": ")", "\\": "\\",
     }[char] ?? char))
-    .replace(/\\\\([0-7]{1,3})/g, (_, octal: string) =>
+    .replace(/\\([0-7]{1,3})/g, (_, octal: string) =>
       String.fromCharCode(parseInt(octal, 8)));
 }
 
 function decodeStream(dictionary: string, body: string): string | null {
-  if (!/\\/FlateDecode/.test(dictionary)) return body;
+  if (!/\/FlateDecode/.test(dictionary)) return body;
   const compressed = Buffer.from(body, "latin1");
   try {
     return inflateSync(compressed, { maxOutputLength: MAX_STREAM_BYTES }).toString("latin1");
@@ -41,7 +41,7 @@ export async function extractPdf(buffer: Buffer): Promise<{ text: string; pages:
   const raw = buffer.toString("latin1");
   const streams: string[] = [];
   let totalDecodedBytes = 0;
-  const streamPattern = /<<(.*?)>>\\s*stream\\r?\\n([\\s\\S]*?)\\r?\\nendstream/g;
+  const streamPattern = /<<(.*?)>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g;
   let match: RegExpExecArray | null;
 
   while ((match = streamPattern.exec(raw)) !== null) {
@@ -53,34 +53,42 @@ export async function extractPdf(buffer: Buffer): Promise<{ text: string; pages:
     streams.push(decoded);
   }
 
-  const source = streams.length ? streams.join("\\n") : raw;
+  const source = streams.length ? streams.join("\n") : raw;
+  const textOperators = /\(((?:\\.|[^\\)])*)\)\s*Tj|\[((?:.|\n)*?)\]\s*TJ/g;
   const pieces: string[] = [];
-  const textOperators = /\\(((?:\\\\.|[^\\\\)])*)\\)\\s*Tj|\\[((?:.|\\n)*?)\\]\\s*TJ/g;
+  let extractedLength = 0;
 
   while ((match = textOperators.exec(source)) !== null) {
-    if (match[1] !== undefined) {
-      pieces.push(unescapePdf(match[1]));
-    } else {
-      const strings = match[2].match(/\\(((?:\\\\.|[^\\\\)])*)\\)/g) ?? [];
-      for (const item of strings) pieces.push(unescapePdf(item.slice(1, -1)));
+    const values = match[1] !== undefined
+      ? [unescapePdf(match[1])]
+      : (match[2].match(/\(((?:\\.|[^\\)])*)\)/g) ?? [])
+          .map((item) => unescapePdf(item.slice(1, -1)));
+
+    for (const value of values) {
+      const remaining = MAX_EXTRACTED_TEXT_CHARS - extractedLength;
+      if (remaining <= 0) break;
+      const part = value.slice(0, remaining);
+      pieces.push(part);
+      extractedLength += part.length;
     }
-    if (pieces.join(" ").length >= MAX_EXTRACTED_TEXT_CHARS) break;
+    if (extractedLength >= MAX_EXTRACTED_TEXT_CHARS) break;
   }
 
   let text = pieces.join(" ")
-    .replace(/[^\\x20-\\x7E\\n\\r\\t₹€£]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[^\x20-\x7E\n\r\t₹€£]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 
   if (text.length < 30) {
-    text = [...source.matchAll(/\\(((?:\\\\.|[^\\\\)]){3,})\\)/g)]
+    text = [...source.matchAll(/\(((?:\\.|[^\\)]){3,})\)/g)]
       .map((item) => unescapePdf(item[1]))
       .join(" ")
-      .replace(/\\s+/g, " ")
-      .trim();
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, MAX_EXTRACTED_TEXT_CHARS);
   }
 
-  const pages = (raw.match(/\\/Type\\s*\\/Page\\b/g) ?? []).length;
+  const pages = (raw.match(/\/Type\s*\/Page\b/g) ?? []).length;
   if (text.length < 30) {
     throw new Error("No readable embedded PDF text detected. Scanned PDFs require OCR, which is not enabled yet.");
   }
