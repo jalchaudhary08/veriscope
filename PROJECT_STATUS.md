@@ -49,7 +49,15 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - Private storage bucket `veriscope-private-documents` is non-public and PDF-only.
 - Supabase security advisor warning remains: leaked-password protection is disabled.
 
-## Phase 3 hardening — PR #11 open\n\n- Added authenticated upload-session creation with short-lived signed upload tokens.\n- Browser uploads PDF bytes directly to the existing private Supabase Storage bucket, avoiding the Vercel function request-body limit.\n- Added an authenticated processing endpoint that verifies stored size and PDF signature before extracting embedded text and saving findings.\n- Raised the per-PDF application limit from 4 MB to the bucket's existing 20 MB cap.\n- PR #11 is open and awaiting CI/Vercel build and independent review. This is not yet in production.\n\n## Known limitations — do not describe as complete
+## Phase 3 hardening — PR #11 open
+
+- Added authenticated upload-session creation with short-lived signed upload tokens.
+- Browser uploads PDF bytes directly to the existing private Supabase Storage bucket, avoiding the Vercel function request-body limit.
+- Added an authenticated processing endpoint that verifies stored size and PDF signature before extracting embedded text and saving findings.
+- Raised the per-PDF application limit from 4 MB to the bucket's existing 20 MB cap.
+- PR #11 is open and awaiting CI/Vercel build and independent review. This is not yet in production.
+
+## Known limitations — do not describe as complete
 
 - PR #11 replaces the Vercel request-body upload path with direct-to-private-storage uploads up to 20 MB per PDF. It is not yet merged/deployed. 400–500 MB files are not supported.
 - Resumable/TUS direct-to-storage uploads and background document processing are not implemented.
