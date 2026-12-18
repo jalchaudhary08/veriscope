@@ -8,6 +8,30 @@ function readField(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function getSiteUrl() {
+  const deploymentHost =
+    process.env.VERCEL_URL ??
+    process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
+  ).replace(/\/$/, "");
+}
+
+export async function signInWithGoogle() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${getSiteUrl()}/auth/callback?next=/workspace`,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
+}
+
 export async function signIn(formData: FormData) {
   const email = readField(formData, "email");
   const password = readField(formData, "password");
@@ -31,13 +55,7 @@ export async function signUp(formData: FormData) {
   }
 
   const supabase = await createClient();
-  const deploymentHost =
-    process.env.VERCEL_URL ??
-    process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
-  ).replace(/\/$/, "");
+  const siteUrl = getSiteUrl();
 
   const { data, error } = await supabase.auth.signUp({
     email,
