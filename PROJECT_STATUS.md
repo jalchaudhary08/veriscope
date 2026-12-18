@@ -12,16 +12,15 @@ Percentages below are implementation estimates, not end-to-end test coverage.
 | Phase | Scope | Progress | Status |
 |---|---|---:|---|
 | 0 | Repository foundation and CI | 100% | Complete. PR #9 merged. GitHub CI and production deployment passed. |
-| 1 | Authentication and security | 80% | Email/password auth, Google OAuth code, forgot-password and reset-password flows are merged. Google provider credentials/redirect allowlist and leaked-password protection still require dashboard configuration and verification. |
-| 2 | Dashboard, workspace and account data | 90% | Workspace, history/detail pages, real saved-audit list and saved custom-rule manager are merged. Authenticated multi-user E2E and UI checks remain. |
-| 3 | Secure upload and audit backend | 80% | PR #11 adds signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing and concurrency protection. CI and Vercel passed at commit `b525b3e`; CSV export added afterward and needs a fresh build. Manual authenticated upload and cross-user tests remain. |
-| 4 | OCR and audit accuracy | 10% | Embedded-text extraction exists. OCR and utility-specific tariff/solar validation remain unimplemented. |
-| 5 | Customer reports | 25% | Audit detail view and owner-scoped CSV export are implemented on PR #11. PDF report, email delivery and report-sharing controls remain. |
-| 6 | Billing and subscriptions | 0% | Pricing page exists; payment checkout, webhook reconciliation, entitlements and customer billing portal are not implemented. |
-| 7 | Monitoring and quality | 15% | CI typecheck/build and dependency audit exist. Sentry, automated unit/integration/E2E coverage and alerting remain. |
-| 8 | Production launch readiness | 0% | Requires all provider configuration, manual E2E, security review, performance checks and operational runbooks.
+| 1 | Frontend verification | 90% | All 15 app page routes exist; responsive layout patterns, mobile navigation, workspace loading/empty/error states and branded global error/404 screens are implemented. Public product pages now gate real uploads and account-specific rules behind sign-in. Static route checks passed on the prior preview. Final visual/button interaction checks on mobile and desktop remain. |
+| 2 | Database | 90% | Supabase PostgreSQL, auth foundation, profiles, audit history, migrations and RLS policies are implemented/inspected. Authenticated multi-user E2E and provider configuration remain. |
+| 3 | Backend | 80% | PR #11 adds signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing, concurrency protection and CSV export. Latest frontend hardening changes are in the same PR. Latest CI and Vercel verification are running; manual authenticated upload and cross-user tests remain. |
+| 4 | AI integration | 10% | Embedded-text extraction and deterministic checks exist. AI document analysis, OCR-assisted analysis, electricity/solar-specific AI checks and evidence-grounded AI reports remain. |
+| 5 | Storage and security | 65% | Private PDF-only bucket, owner-scoped access, validation and rate-limit foundation are implemented. Resumable uploads, complete recovery testing, retention/deletion controls and full security testing remain. |
+| 6 | Payments and SaaS system | 5% | Pricing page foundation exists. Checkout, Stripe/Razorpay integration, webhooks, usage enforcement, billing history and subscription management remain. |
+| 7 | Testing and production readiness | 15% | GitHub CI and Vercel build verification exist. Full functional/security/performance E2E, Sentry and production launch checklist remain.
 
-## Phase 0 — complete
+## Phase 1 — frontend verification hardening (in progress)\n\n- Confirmed all 15 application page routes are present in the App Router tree.\n- Inspected preview responses for the public pages and verified that unauthenticated `/workspace` redirects to `/login`.\n- Added a sign-in gate to the public product-page upload panel so unauthenticated visitors are not shown a live upload form that would fail with 401.\n- Replaced the public product-page custom-rules API panel with a sign-in route; account-specific rules remain in the authenticated workspace.\n- Updated Security and Privacy pages to accurately describe the current authenticated private-storage upload flow and its 20 MB, embedded-text-only limitations.\n- Added global branded error recovery and 404 pages; workspace loading and workspace-specific error states already exist.\n- Static code review confirms mobile navigation, Escape-to-close behavior, responsive grids, empty states and form error/status messaging. Manual pointer/touch interaction and visual checks at real device breakpoints remain.\n\n## Phase 0 — complete
 
 - PR #9 merged to main.
 - Added `.gitignore`; removed tracked generated TypeScript build output.
