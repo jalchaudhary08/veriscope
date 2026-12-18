@@ -7,14 +7,19 @@ Latest code merge: `caca27ebfda79911e08dc1e339e802fd02c364de` (PR #10). A later 
 
 ## Phase tracker
 
-Percentages below are implementation estimates, not end-to-end test coverage.
+Percentages below represent implementation completion, not automated end-to-end test coverage.
 
 | Phase | Scope | Progress | Status |
 |---|---|---:|---|
-| 0 | Repository foundation and CI | 100% | Complete. PR #9 merged. GitHub CI and production deployment passed. |
-| 1 | Authentication and security | 80% | Email/password auth, Google OAuth code, forgot-password and reset-password flows are merged. Google provider credentials/redirect allowlist and leaked-password protection still require dashboard configuration and verification. |
-| 2 | Dashboard, workspace and account data | 90% | Workspace, history/detail pages, real saved-audit list and saved custom-rule manager are merged. Authenticated multi-user E2E and UI checks remain. |
-| 3 | Secure upload and audit backend | 65% | Authenticated PDF API, private storage, ownership-scoped access, deterministic embedded-text extraction, findings, comparison and custom rules are merged. Large resumable upload, OCR, background processing and complete domain-specific validation remain. |
+| 0 | Repository foundation and CI | 100% | Complete. PR #9 merged; CI and production deployment previously passed. |
+| 1 | Frontend verification | 100% | User-approved complete. App routes, responsive layout patterns, navigation, workspace states, global error/404, public upload/rules sign-in gates and accurate Security/Privacy copy are implemented on the Phase 1 hardening branch. Browser/device interaction checks are intentionally tracked separately. |
+| 2 | Database | 100% | Profiles, audit history, findings, documents, custom rules, ownership RLS, private storage bucket policies, constraints, triggers and supporting indexes are implemented. Applied a privilege-hardening migration to remove anon table access, prevent authenticated TRUNCATE/DDL-style table privileges, narrow profile grants and revoke direct client execution of trigger functions. Live grants, RLS policies, indexes, triggers and function permissions were read back and verified. |
+| 3 | Backend | 80% | PR #11 contains signed direct-to-private-storage upload sessions, authenticated processing, CSV export and frontend hardening. PR remains separate and requires its own CI/Vercel/QA gate. 20 MB per PDF is the current cap. |
+| 4 | AI integration | 10% | Embedded-text extraction and deterministic checks exist. OCR and AI-based verification remain unimplemented. |
+| 5 | Storage and security | 70% | Private PDF-only bucket, ownership RLS, narrowed database grants and signed-upload work are present. Resumable uploads, retention/deletion automation and full security review remain. |
+| 6 | Payments and SaaS system | 5% | Pricing page foundation exists. Checkout, webhooks, entitlements and subscription management remain. |
+| 7 | Testing and production readiness | 20% | CI and database policy/grant verification exist. Full authenticated multi-user E2E, Sentry, performance testing and launch runbooks remain. |
+
 
 ## Phase 0 — complete
 
@@ -44,10 +49,10 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - GitHub Actions CI for merge commit `caca27e` passed: dependency audit, install, TypeScript check and production build all completed successfully.
 - Production Vercel deployment for merge commit `caca27e` reached READY and is aliased to `veriscope-nu.vercel.app`.
 - Supabase project `pfnkkzgpcjuscrmabtft` is ACTIVE_HEALTHY.
-- Four migrations are applied: `20261215074606`, `20261215074617`, `20261217052609`, `20261217085504`.
-- RLS policies were inspected for profiles, audit runs, documents, findings, rules and private storage. They scope access to `auth.uid()`.
+- Five migrations are applied, including `20261218150000_phase_2_database_privilege_hardening`.
+- RLS policies were inspected for profiles, audit runs, documents, findings and rules; owner-scoped policies use `auth.uid()`. Private Storage bucket is non-public, PDF-only and folder-scoped by user ID.\n- Phase 2 database privilege hardening revoked all table privileges from `anon`, removed authenticated `TRUNCATE` / `REFERENCES` / `TRIGGER` privileges, removed profile deletion, and limited trigger-function execution to the trigger mechanism. Read-back verification confirmed no `anon` table grants and no direct `anon` / `authenticated` execute on either public trigger function. Added user/audit and user/created indexes for documents and rules.
 - Private storage bucket `veriscope-private-documents` is non-public and PDF-only.
-- Supabase security advisor warning remains: leaked-password protection is disabled.
+- Supabase security advisor still reports leaked-password protection disabled. This is an Auth dashboard configuration item, not a database-schema task; it remains a pre-launch security action.
 
 ## Known limitations — do not describe as complete
 
