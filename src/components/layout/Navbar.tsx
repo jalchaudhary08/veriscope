@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AUDIT_MODES, type AuditModeId } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
+import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const PRODUCT_ICONS: Record<AuditModeId, React.ElementType> = {
   electricity: Zap,
@@ -41,6 +42,38 @@ const COMPANY_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{ email: string; initials: string } | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const email = data.user?.email ?? "";
+      const metadataName = data.user?.user_metadata?.full_name;
+      const displayName = typeof metadataName === "string" ? metadataName : email;
+      setAuthUser(data.user ? {
+        email,
+        initials: displayName.trim().split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+      } : null);
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user.email ?? "";
+      const metadataName = session?.user.user_metadata?.full_name;
+      const displayName = typeof metadataName === "string" ? metadataName : email;
+      setAuthUser(session?.user ? {
+        email,
+        initials: displayName.trim().split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+      } : null);
+      setAuthReady(true);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -88,12 +121,28 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
-            <Link href="/login">Log in</Link>
-          </Button>
-          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
-            <Link href="/signup">Create account</Link>
-          </Button>
+          {authReady && authUser ? (
+            <>
+              <span className="hidden max-w-[150px] truncate text-xs text-ink-muted xl:block">{authUser.email}</span>
+              <Button asChild size="sm" className="font-mono text-[9px] uppercase tracking-wider sm:text-[10px]">
+                <Link href="/workspace"><span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-cream/15 text-[9px]">{authUser.initials}</span>Workspace</Link>
+              </Button>
+              <form action="/auth/logout" method="post" className="hidden sm:block">
+                <button type="submit" className="rounded-lg border border-border-warm px-3 py-2 text-[10px] font-medium text-ink-muted hover:bg-cream-muted">Sign out</button>
+              </form>
+            </>
+          ) : authReady ? (
+            <>
+              <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
+                <Link href="/signup">Create account</Link>
+              </Button>
+            </>
+          ) : (
+            <span className="h-9 w-20 animate-pulse rounded-lg bg-cream-muted" aria-label="Checking account" />
+          )}
           <Button asChild size="sm" className="hidden sm:inline-flex font-mono text-[10px] uppercase tracking-wider">
             <Link href="/workspace">Open Workspace <ArrowRight className="h-3.5 w-3.5" /></Link>
           </Button>
@@ -190,17 +239,36 @@ export function Navbar() {
                 );
               })}
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-2">
-              <Button asChild size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">
-                <Link href="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
-              </Button>
-              <Button asChild size="lg" className="w-full font-mono text-[10px] uppercase tracking-wider">
-                <Link href="/signup" onClick={() => setMenuOpen(false)}>Create account</Link>
-              </Button>
-            </div>
-            <Button asChild size="lg" className="mt-2 w-full font-mono text-xs uppercase tracking-wider">
-              <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open Audit Workspace <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+            {authReady && authUser ? (
+              <div className="mt-6 space-y-2">
+                <div className="rounded-xl border border-border-warm bg-cream p-3">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-ink-subtle">Signed in</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-ink">{authUser.email}</p>
+                </div>
+                <Button asChild size="lg" className="w-full font-mono text-xs uppercase tracking-wider">
+                  <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open My Workspace <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+                <form action="/auth/logout" method="post">
+                  <Button type="submit" size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">Sign out</Button>
+                </form>
+              </div>
+            ) : authReady ? (
+              <>
+                <div className="mt-6 grid grid-cols-2 gap-2">
+                  <Button asChild size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                    <Link href="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+                  </Button>
+                  <Button asChild size="lg" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                    <Link href="/signup" onClick={() => setMenuOpen(false)}>Create account</Link>
+                  </Button>
+                </div>
+                <Button asChild size="lg" className="mt-2 w-full font-mono text-xs uppercase tracking-wider">
+                  <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open Audit Workspace <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+              </>
+            ) : (
+              <div className="mt-6 h-11 animate-pulse rounded-xl bg-cream-muted" aria-label="Checking account" />
+            )}
             <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-subtle">Phase 1 is an interactive sample preview. Audit results are illustrative.</p>
           </aside>
         </div>

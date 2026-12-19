@@ -6,8 +6,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/workspace/:path*",
-    "/auth/:path*",
-  ],
+  // Refresh Supabase auth cookies on every application route, not only the
+  // callback and workspace. This keeps server and browser auth state aligned.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

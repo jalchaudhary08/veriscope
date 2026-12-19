@@ -13,9 +13,13 @@ function getSiteUrl() {
     process.env.VERCEL_ENV === "production"
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
       : process.env.VERCEL_URL;
+  // On preview deployments, always send OAuth back to that exact preview host.
+  // NEXT_PUBLIC_SITE_URL is the canonical production domain and must not
+  // override VERCEL_URL on preview builds.
   return (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000")
+    deploymentHost
+      ? `https://${deploymentHost}`
+      : process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ).replace(/\/$/, "");
 }
 

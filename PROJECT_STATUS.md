@@ -15,7 +15,7 @@ Percentages below represent implementation completion, not automated end-to-end 
 | 1 | Frontend verification | 100% | User-approved complete. App routes, responsive layout patterns, navigation, workspace states, global error/404, public upload/rules sign-in gates and accurate Security/Privacy copy are implemented on the Phase 1 hardening branch. Browser/device interaction checks are intentionally tracked separately. |
 | 2 | Database | 100% | Profiles, audit history, findings, documents, custom rules, ownership RLS, private storage bucket policies, constraints, triggers and supporting indexes are implemented. Applied a privilege-hardening migration to remove anon table access, prevent authenticated TRUNCATE/DDL-style table privileges, narrow profile grants and revoke direct client execution of trigger functions. Live grants, RLS policies, indexes, triggers and function permissions were read back and verified. |
 | 3 | Backend | 100% | Implementation complete in PR #11: signed direct-to-private-storage uploads (20 MB per PDF), authenticated processing, owner-scoped findings, comparison, custom rules, CSV export, concurrency protection, bounded PDF decompression and incomplete-upload cleanup. Authenticated real-account E2E and cross-user isolation remain in Phase 7. |
-| 4 | AI integration | 10% | Embedded-text extraction and deterministic checks exist. OCR and AI-based verification remain unimplemented. |
+| 4 | AI integration | 35% | Optional Gemini review module, explicit per-audit consent, evidence-quote validation and deterministic fallback are implemented on the Phase 4 branch. Provider configuration and end-to-end validation remain. |
 | 5 | Storage and security | 70% | Private PDF-only bucket, ownership RLS, narrowed database grants and signed-upload work are present. Resumable uploads, retention/deletion automation and full security review remain. |
 | 6 | Payments and SaaS system | 5% | Pricing page foundation exists. Checkout, webhooks, entitlements and subscription management remain. |
 | 7 | Testing and production readiness | 20% | CI and database policy/grant verification exist. Full authenticated multi-user E2E, Sentry, performance testing and launch runbooks remain. |
@@ -82,3 +82,12 @@ PR #10 was squash-merged as `caca27ebfda79911e08dc1e339e802fd02c364de`.
 - Added bounded PDF decompression, fail-closed rate-limit behavior, explicit custom-rule lookup failures and cleanup of incomplete queued uploads.
 - Current maximum is 20 MB per PDF. Resumable/TUS uploads, background processing, OCR and AI-verified findings are not implemented.
 - Authenticated real-account upload/retry/comparison and cross-user isolation tests remain in Phase 7.
+
+
+## Phase 4 — AI document intelligence (in progress)
+
+- Added optional Google Gemini review after embedded-text extraction and deterministic checks.
+- AI is opt-in per audit through an explicit consent checkbox. The provider receives extracted document text (up to 32,000 characters) and detected fields only when the user consents and server-side feature flag/API key are configured.
+- AI findings are retained only when their evidence quote appears in the extracted document text. Deterministic findings remain if the provider is unavailable.
+- AI results are suggestions requiring human verification, not a final financial determination.
+- Configuration instructions: `VERISCOPE_AI_SETUP.md`. OCR, robust PDF parsing, validated electricity/solar tariff calculations and end-to-end tests remain.
