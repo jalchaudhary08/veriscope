@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { signIn, signInWithGoogle } from "@/app/auth/actions";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 
 type Props = { searchParams: Promise<{ error?: string; next?: string; success?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
+  const supabase = await createClient();
+  const { data: authData } = await supabase.auth.getClaims();
+  if (authData?.claims?.sub) redirect("/workspace");
+
   const params = await searchParams;
   const message =
     params.error === "credentials" ? "Email or password is incorrect." :
