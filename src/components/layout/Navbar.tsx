@@ -239,17 +239,36 @@ export function Navbar() {
                 );
               })}
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-2">
-              <Button asChild size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">
-                <Link href="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
-              </Button>
-              <Button asChild size="lg" className="w-full font-mono text-[10px] uppercase tracking-wider">
-                <Link href="/signup" onClick={() => setMenuOpen(false)}>Create account</Link>
-              </Button>
-            </div>
-            <Button asChild size="lg" className="mt-2 w-full font-mono text-xs uppercase tracking-wider">
-              <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open Audit Workspace <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+            {authReady && authUser ? (
+              <div className="mt-6 space-y-2">
+                <div className="rounded-xl border border-border-warm bg-cream p-3">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-ink-subtle">Signed in</p>
+                  <p className="mt-1 truncate text-sm font-semibold text-ink">{authUser.email}</p>
+                </div>
+                <Button asChild size="lg" className="w-full font-mono text-xs uppercase tracking-wider">
+                  <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open My Workspace <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+                <form action="/auth/logout" method="post">
+                  <Button type="submit" size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">Sign out</Button>
+                </form>
+              </div>
+            ) : authReady ? (
+              <>
+                <div className="mt-6 grid grid-cols-2 gap-2">
+                  <Button asChild size="lg" variant="outline" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                    <Link href="/login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+                  </Button>
+                  <Button asChild size="lg" className="w-full font-mono text-[10px] uppercase tracking-wider">
+                    <Link href="/signup" onClick={() => setMenuOpen(false)}>Create account</Link>
+                  </Button>
+                </div>
+                <Button asChild size="lg" className="mt-2 w-full font-mono text-xs uppercase tracking-wider">
+                  <Link href="/workspace" onClick={() => setMenuOpen(false)}>Open Audit Workspace <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+              </>
+            ) : (
+              <div className="mt-6 h-11 animate-pulse rounded-xl bg-cream-muted" aria-label="Checking account" />
+            )}
             <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-subtle">Phase 1 is an interactive sample preview. Audit results are illustrative.</p>
           </aside>
         </div>
