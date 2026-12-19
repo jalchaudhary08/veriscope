@@ -55,7 +55,7 @@ export function Navbar() {
       const displayName = typeof metadataName === "string" ? metadataName : email;
       setAuthUser(data.user ? {
         email,
-        initials: displayName.trim().split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+        initials: displayName.trim().split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
       } : null);
       setAuthReady(true);
     });
@@ -65,7 +65,7 @@ export function Navbar() {
       const displayName = typeof metadataName === "string" ? metadataName : email;
       setAuthUser(session?.user ? {
         email,
-        initials: displayName.trim().split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+        initials: displayName.trim().split(/\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
       } : null);
       setAuthReady(true);
     });
