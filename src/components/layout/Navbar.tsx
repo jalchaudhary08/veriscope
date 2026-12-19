@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AUDIT_MODES, type AuditModeId } from "@/data/sampleAudits";
 import { cn } from "@/lib/utils";
+import { createClient as createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const PRODUCT_ICONS: Record<AuditModeId, React.ElementType> = {
   electricity: Zap,
@@ -41,6 +42,38 @@ const COMPANY_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{ email: string; initials: string } | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const email = data.user?.email ?? "";
+      const metadataName = data.user?.user_metadata?.full_name;
+      const displayName = typeof metadataName === "string" ? metadataName : email;
+      setAuthUser(data.user ? {
+        email,
+        initials: displayName.trim().split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+      } : null);
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user.email ?? "";
+      const metadataName = session?.user.user_metadata?.full_name;
+      const displayName = typeof metadataName === "string" ? metadataName : email;
+      setAuthUser(session?.user ? {
+        email,
+        initials: displayName.trim().split(/\\s+/).map((part: string) => part[0]).join("").slice(0, 2).toUpperCase() || "U",
+      } : null);
+      setAuthReady(true);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -88,12 +121,28 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
-            <Link href="/login">Log in</Link>
-          </Button>
-          <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
-            <Link href="/signup">Create account</Link>
-          </Button>
+          {authReady && authUser ? (
+            <>
+              <span className="hidden max-w-[150px] truncate text-xs text-ink-muted xl:block">{authUser.email}</span>
+              <Button asChild size="sm" className="font-mono text-[9px] uppercase tracking-wider sm:text-[10px]">
+                <Link href="/workspace"><span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-cream/15 text-[9px]">{authUser.initials}</span>Workspace</Link>
+              </Button>
+              <form action="/auth/logout" method="post" className="hidden sm:block">
+                <button type="submit" className="rounded-lg border border-border-warm px-3 py-2 text-[10px] font-medium text-ink-muted hover:bg-cream-muted">Sign out</button>
+              </form>
+            </>
+          ) : authReady ? (
+            <>
+              <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
+                <Link href="/login">Log in</Link>
+              </Button>
+              <Button asChild size="sm" className="inline-flex justify-center font-mono text-[9px] uppercase tracking-wider sm:min-w-[112px] sm:justify-center sm:text-[10px]">
+                <Link href="/signup">Create account</Link>
+              </Button>
+            </>
+          ) : (
+            <span className="h-9 w-20 animate-pulse rounded-lg bg-cream-muted" aria-label="Checking account" />
+          )}
           <Button asChild size="sm" className="hidden sm:inline-flex font-mono text-[10px] uppercase tracking-wider">
             <Link href="/workspace">Open Workspace <ArrowRight className="h-3.5 w-3.5" /></Link>
           </Button>
