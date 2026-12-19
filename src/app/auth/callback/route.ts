@@ -1,5 +1,7 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import type { Database } from "@/types/database";
 
 function safeDestination(value: string | null) {
   if (!value) return "/workspace";
@@ -9,29 +11,48 @@ function safeDestination(value: string | null) {
   return "/workspace";
 }
 
-function redirectTo(request: NextRequest, destination: string) {
-  const response = NextResponse.redirect(new URL(destination, request.url), { status: 303 });
-  response.headers.set("Cache-Control", "no-store");
-  return response;
-}
-
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const destination = safeDestination(request.nextUrl.searchParams.get("next"));
-  const supabase = await createClient();
+  const response = NextResponse.redirect(new URL(destination, request.url), { status: 303 });
+  response.headers.set("Cache-Control", "no-store, max-age=0");
+
+  const { url, key } = getSupabasePublicEnv();
+  const supabase = createServerClient<Database>(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          request.cookies.set(name, value);
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return redirectTo(request, destination);
-
-    // OAuth callbacks can be retried by browsers or revisited after a successful
-    // exchange. A consumed code is not a failed login if the session cookie exists.
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) return redirectTo(request, destination);
-  } else {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) return redirectTo(request, destination);
+    if (error) {
+      // A repeated callback may contain an already-consumed code. Accept it only
+      // when a valid authenticated user session can be read from the cookies.
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        const failed = NextResponse.redirect(new URL("/login?error=callback", request.url), { status: 303 });
+        response.cookies.getAll().forEach((cookie) => failed.cookies.set(cookie));
+        failed.headers.set("Cache-Control", "no-store, max-age=0");
+        return failed;
+      }
+    }
+    return response;
   }
 
-  return redirectTo(request, "/login?error=callback");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) return response;
+
+  const failed = NextResponse.redirect(new URL("/login?error=callback", request.url), { status: 303 });
+  response.cookies.getAll().forEach((cookie) => failed.cookies.set(cookie));
+  failed.headers.set("Cache-Control", "no-store, max-age=0");
+  return failed;
 }
